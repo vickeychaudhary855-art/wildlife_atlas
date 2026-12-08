@@ -1,20 +1,10 @@
-import { NextResponse } from "next/server";
-import { diffDetector } from "@/lib/sync/diffDetector";
+import { timingSafeEqual } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
-  try {
-    // Verify bearer cron secret or sandbox token
-    const diffs = diffDetector.detectTaxonomyDiffs();
-
-    return NextResponse.json({
-      success: true,
-      timestamp: new Date().toISOString(),
-      pendingChangesFound: diffs.filter((d) => d.status === "pending_review").length,
-      queue: diffs,
-      note: "External sync ran. High-confidence and conflict diffs routed to Admin Curation Queue.",
-    });
-  } catch (error) {
-    console.error("Cron sync error:", error);
-    return NextResponse.json({ error: "Background sync execution failed" }, { status: 500 });
-  }
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return NextResponse.json({ error: "Scheduled taxonomy sync is not configured." }, { status: 503 });
+  const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (supplied.length !== secret.length || !timingSafeEqual(Buffer.from(supplied), Buffer.from(secret))) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  return NextResponse.json({ error: "Scheduled taxonomy sync is not implemented; no sync was run." }, { status: 501 });
 }

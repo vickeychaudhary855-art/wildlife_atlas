@@ -1,125 +1,27 @@
 import Link from "next/link";
-import { ExternalLink, Globe, Mail, TreePine } from "lucide-react";
+import { ArrowUpRight, Leaf, Mail, Search } from "lucide-react";
 import { SITE } from "@/lib/constants";
 
 const FOOTER_COLUMNS = [
-  {
-    title: "Explore",
-    links: [
-      { label: "All Animals", href: "/explore" },
-      { label: "Categories", href: "/categories" },
-      { label: "Conservation", href: "/conservation" },
-      { label: "Research Tools", href: "/tools" },
-      { label: "Compare Species", href: "/tools/compare" },
-    ],
-  },
-  {
-    title: "About",
-    links: [
-      { label: "About Us", href: "/about" },
-      { label: "Methodology", href: "/methodology" },
-      { label: "Data Sources", href: "/methodology" },
-      { label: "API Access", href: "/api/animals/search" },
-      { label: "Contact Board", href: "/contact" },
-    ],
-  },
-  {
-    title: "Legal & Ethics",
-    links: [
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Licence Information", href: "/about" },
-      { label: "Curatorial Standards", href: "/methodology" },
-    ],
-  },
-] as const;
-
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: "https://github.com", icon: Globe },
-  { label: "X / Twitter", href: "https://twitter.com", icon: ExternalLink },
-  { label: "Email", href: "/contact", icon: Mail },
+  { title: "Discover", links: [{ label: "Search animals", href: "/explore" }, { label: "Animal groups", href: "/categories" }, { label: "Conservation data", href: "/conservation" }] },
+  { title: "The Atlas", links: [{ label: "About", href: "/about" }, { label: "Methodology", href: "/methodology" }, { label: "Data sources", href: "/methodology" }, { label: "Contact", href: "/contact" }] },
+  { title: "Information", links: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }, { label: "Account", href: "/account" }] },
 ] as const;
 
 export default function Footer() {
-  return (
-    <footer className="bg-forest-950 text-parchment-200 dark:bg-black/90 dark:text-parchment-300">
-      {/* Main columns */}
-      <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand column */}
-          <div className="space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2">
-              <TreePine className="h-6 w-6 text-forest-400" />
-              <span className="text-lg font-bold tracking-tight text-parchment-100">
-                {SITE.name}
-              </span>
-            </Link>
-
-            <p className="text-sm leading-relaxed text-parchment-400 dark:text-parchment-500">
-              {SITE.tagline}
-            </p>
-
-            <p className="text-xs text-parchment-500 dark:text-parchment-600">
-              A serious global animal encyclopedia and biodiversity research platform.
-            </p>
-          </div>
-
-          {/* Link columns */}
-          {FOOTER_COLUMNS.map((col) => (
-            <div key={col.title} className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-forest-400">
-                {col.title}
-              </h3>
-              <ul className="space-y-2 text-sm">
-                {col.links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-parchment-400 transition-colors hover:text-parchment-100 dark:text-parchment-400 dark:hover:text-parchment-100"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Data attribution notice */}
-        <div className="mt-12 rounded-xl border border-forest-800/40 bg-forest-900/30 p-4 text-xs text-parchment-400 dark:border-forest-900/60 dark:bg-forest-950/40">
-          <p>
-            <strong className="text-parchment-200">Data Attribution: </strong>
-            Species taxonomy aligned with the Catalogue of Life (COL) and Global Biodiversity
-            Information Facility (GBIF). Conservation assessments reference IUCN Red List criteria
-            with commercial-use license filtering. Images used under respective Creative Commons
-            or open commercial licenses with mandatory author attribution.
-          </p>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-forest-900/60 pt-6 text-xs text-parchment-500 sm:flex-row dark:border-forest-900/40">
-          <p>
-            &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
-          </p>
-
-          <div className="flex items-center gap-4">
-            {SOCIAL_LINKS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  aria-label={item.label}
-                  className="text-parchment-400 transition-colors hover:text-parchment-100"
-                >
-                  <Icon className="h-4 w-4" />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+  return <footer className="bg-[#0d1b12] text-emerald-50">
+    <div className="mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+      <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#183c29] to-[#10251b] p-6 sm:flex-row sm:items-center sm:p-8">
+        <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-lime-200">Keep exploring</p><h2 className="mt-2 font-serif text-2xl font-medium sm:text-3xl">Your next discovery is out there.</h2><p className="mt-2 text-sm text-emerald-50/65">Search for a species and follow the source trail.</p></div>
+        <Link href="/explore" className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-lime-200 px-5 py-3 text-sm font-bold text-forest-950 transition hover:bg-lime-100"><Search className="h-4 w-4" /> Explore animals <ArrowUpRight className="h-4 w-4" /></Link>
       </div>
-    </footer>
-  );
+
+      <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
+        <div className="max-w-xs"><Link href="/" className="inline-flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-lime-200 text-forest-950"><Leaf className="h-5 w-5" /></span><span className="font-serif text-xl font-semibold text-white">{SITE.name}</span></Link><p className="mt-4 text-sm leading-6 text-emerald-50/60">A visual field guide to animal species, taxonomy, and the evidence collected about them.</p><Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-lime-200 hover:text-white"><Mail className="h-4 w-4" /> Get in touch</Link></div>
+        {FOOTER_COLUMNS.map((column) => <div key={column.title}><h3 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-200/70">{column.title}</h3><ul className="mt-4 space-y-3">{column.links.map((link) => <li key={link.href + link.label}><Link href={link.href} className="text-sm text-emerald-50/65 transition hover:text-white">{link.label}</Link></li>)}</ul></div>)}
+      </div>
+
+      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-xs leading-5 text-emerald-50/55 sm:p-5"><p><strong className="text-emerald-50/85">About the data:</strong> Taxonomy and occurrence records come from biodiversity sources including GBIF and Catalogue of Life. Search coverage varies. Occurrence records are not population estimates, and conservation categories appear only when an authorized assessment source is available.</p><div className="mt-4 flex flex-col justify-between gap-2 border-t border-white/[0.08] pt-4 sm:flex-row"><span>© {new Date().getFullYear()} {SITE.name}</span><Link href="https://github.com/vickeychaudhary855-art/wildlife_atlas" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">View project on GitHub <ArrowUpRight className="h-3.5 w-3.5" /></Link></div></div>
+    </div>
+  </footer>;
 }

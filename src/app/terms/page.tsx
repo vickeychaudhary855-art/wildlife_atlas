@@ -16,39 +16,13 @@ export default function TermsPage() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
           Terms of Service
         </h1>
-        <p className="text-xs text-[var(--muted)] mt-1">Effective Date: November 2024</p>
+        <p className="text-xs text-[var(--muted)] mt-1">Effective Date: November 2026</p>
       </div>
 
       <div className="p-8 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] space-y-6 text-sm text-[var(--muted)] leading-relaxed">
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">1. Acceptance of Terms</h2>
-          <p>
-            By accessing or using Wildlife Atlas, you agree to be bound by these Terms of Service.
-            If you disagree with any portion, please discontinue access to the platform.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">2. Lifetime Research Membership</h2>
-          <p>
-            Premium access is granted as a perpetual, one-time lifetime entitlement priced at ₹30 INR for Indian residents and $1 USD internationally.
-            There are no recurring subscription charges, renewals, or hidden termination clauses. Entitlements are tied to the registered user account.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">3. Academic & Educational Citation</h2>
-          <p>
-            Content, biometrics, and research profiles may be cited for academic publications, classroom education, conservation planning, and journalism with standard attribution to &ldquo;Wildlife Atlas&rdquo; and the corresponding DOI literature citations.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">4. Disclaimer of Biological Completeness</h2>
-          <p>
-            Nature is vast and evolving. Millions of species remain undescribed by science. Wildlife Atlas never represents itself as having completely documented every organism on Earth. Missing or unavailable data reflects empirical boundaries in current scientific literature.
-          </p>
-        </section>
+        <section><h2 className="text-base font-bold text-foreground mb-2">Use of the service</h2><p>Wildlife Atlas provides species discovery tools and links to external biodiversity data. Source coverage and records may be incomplete or updated over time.</p></section>
+        <section><h2 className="text-base font-bold text-foreground mb-2">Academic and educational citation</h2><p>When reusing information from external sources, follow the the current source attribution and licensing requirements. Cite the relevant dataset or source record where available.</p></section>
+        <section><h2 className="text-base font-bold text-foreground mb-2">Biological completeness</h2><p>Wildlife Atlas does not claim to document every known animal species. Taxonomic backbones and occurrence records have gaps and can change as scientific knowledge develops.</p></section>
       </div>
     </div>
   );

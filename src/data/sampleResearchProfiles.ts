@@ -1,6 +1,6 @@
-import { PremiumResearchProfile } from "@/types";
+import { ExtendedResearchProfile } from "@/types";
 
-export const SAMPLE_RESEARCH_PROFILES: Record<string, PremiumResearchProfile> = {
+export const SAMPLE_RESEARCH_PROFILES: Record<string, ExtendedResearchProfile> = {
   "african-elephant": {
     classification: {
       kingdom: "Animalia",
@@ -777,7 +777,7 @@ export const SAMPLE_RESEARCH_PROFILES: Record<string, PremiumResearchProfile> = 
       confidence: "estimated",
       historicalRecords: [
         { year: 1995, estimate: 50000, method: "Broad habitat suitability modeling", citation: "Vargas et al. (2000)" },
-        { year: 2012, estimate: 40000, method: "Satellite canopy cover correlation", citation: "IUCN Red List Assessment (2012)" },
+        { year: 2012, estimate: 40000, method: "Satellite canopy cover correlation", citation: "source assessment (2012)" },
         { year: 2021, estimate: 32000, method: "Integrated spatial nest density census", citation: "Miranda et al. (2021)" },
       ],
       surveyMethodology: "Autonomous bioacoustic recorders, canopy drone nest mapping, and community-based telemetry tracking.",
@@ -948,7 +948,7 @@ export const SAMPLE_RESEARCH_PROFILES: Record<string, PremiumResearchProfile> = 
       historicalRecords: [
         { year: 1991, estimate: 650, method: "JAGO submersible video transects (Grande Comore)", citation: "Fricke et al. (1991)" },
         { year: 2000, estimate: 500, method: "Re-census of volcanic caves", citation: "Fricke et al. (2000)" },
-        { year: 2015, estimate: 400, method: "Remotely Operated Vehicle (ROV) and camera drop counts", citation: "IUCN Red List Assessment (2015)" },
+        { year: 2015, estimate: 400, method: "Remotely Operated Vehicle (ROV) and camera drop counts", citation: "source assessment (2015)" },
       ],
       surveyMethodology: "Manned submersibles (e.g., JAGO), deep ROVs, and acoustic tracking tags anchored to volcanic basalt shelves.",
       uncertaintyNotes: "Extreme habitat depth and steep bathymetry make comprehensive direct counts hazardous; individual Comorian caves show individual site fidelity.",
@@ -1288,7 +1288,7 @@ export const SAMPLE_RESEARCH_PROFILES: Record<string, PremiumResearchProfile> = 
         { year: 2018, estimate: 500000, method: "Light-trap catch rates across Southeast Asian reserves", citation: "Entomological Society Assessment" },
       ],
       surveyMethodology: "Nocturnal mercury-vapor light traps, pheromone baited canopy traps, and pupal cocoon branch surveys.",
-      uncertaintyNotes: "Not formally evaluated on the global IUCN Red List (Evaluated as NE: Not Evaluated); abundant across intact tropical forest habitats.",
+      uncertaintyNotes: "Conservation assessment source and license are not configured; no status is displayed.",
     },
     behaviour: {
       socialStructure: "Strictly solitary throughout all life stages; no social grouping beyond opportunistic clustering of egg masses.",
@@ -1792,7 +1792,7 @@ export const SAMPLE_RESEARCH_PROFILES: Record<string, PremiumResearchProfile> = 
         { year: 2010, estimate: 55000, method: "Deep-sea trawl CPUE and ROV canyon sweeps", citation: "Suruga Bay Fishery Cooperative Census" },
       ],
       surveyMethodology: "ROV video transects, baited deep-water camera drops (lander systems), and commercial crab pot telemetry.",
-      uncertaintyNotes: "Not formally assessed on the IUCN Red List (Evaluated as LC in regional Japanese listings); commercial catch quotas are strictly regulated by Shizuoka Prefecture.",
+      uncertaintyNotes: "Conservation assessment source and license are not configured; no status is displayed.",
     },
     behaviour: {
       socialStructure: "Non-social; solitary forager loosely aggregating in submarine canyon depressions where organic marine snow settles.",

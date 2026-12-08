@@ -10,8 +10,6 @@ const buttonVariants = {
     "border border-sage-300 text-sage-700 bg-transparent hover:bg-sage-50 active:bg-sage-100 dark:border-sage-600 dark:text-sage-300 dark:hover:bg-sage-900 dark:active:bg-sage-800",
   ghost:
     "text-sage-700 bg-transparent hover:bg-sage-100 active:bg-sage-200 dark:text-sage-300 dark:hover:bg-sage-800 dark:active:bg-sage-700",
-  premium:
-    "bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-white hover:from-amber-600 hover:via-yellow-600 hover:to-amber-700 active:from-amber-700 active:via-yellow-700 active:to-amber-800 shadow-md",
 } as const;
 
 const buttonSizes = {

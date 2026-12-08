@@ -1,58 +1,16 @@
 import { Shield } from "lucide-react";
 
-export const metadata = {
-  title: "Privacy Policy — Wildlife Atlas",
-  description: "Privacy policy and data governance practices of Wildlife Atlas.",
-};
+export const metadata = { title: "Privacy Policy — Wildlife Atlas", description: "How Wildlife Atlas handles account, browser, and search information." };
 
 export default function PrivacyPolicyPage() {
-  return (
-    <div className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-      <div className="mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-500/10 text-forest-600 dark:text-forest-400 text-xs font-semibold uppercase tracking-wider mb-3">
-          <Shield className="w-4 h-4" />
-          <span>User Privacy Charter</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Privacy Policy
-        </h1>
-        <p className="text-xs text-[var(--muted)] mt-1">Effective Date: November 2024</p>
-      </div>
-
-      <div className="p-8 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] space-y-6 text-sm text-[var(--muted)] leading-relaxed">
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">1. Data Collection & Ethics</h2>
-          <p>
-            Wildlife Atlas collects minimal personal information necessary to manage user accounts and lifetime research entitlements.
-            We collect your email address, full name, and payment transaction reference upon checkout. We do not sell or monetize personal researcher data.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">2. Payment Information Security</h2>
-          <p>
-            All payment processing is executed through verified gateway providers (Razorpay for INR transactions, Stripe for USD transactions).
-            Credit card numbers and UPI authentication credentials are never processed or stored on our servers.
-            Entitlements are verified exclusively through cryptographically signed server webhooks.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">3. Sensitive Wildlife Location Masking</h2>
-          <p>
-            To prevent wildlife poaching and illegal collection, exact GPS coordinates of Critically Endangered taxa (e.g. rare chelonians, rhinos, pangolins)
-            are automatically generalized to regional 100 km grid squares in accordance with IUCN sensitivity guidelines.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-foreground mb-2">4. Your Rights</h2>
-          <p>
-            You have the right to inspect, download, or delete your account records at any time from your account settings.
-          </p>
-        </section>
-      </div>
+  return <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8"><div className="mb-10"><div className="mb-3 inline-flex items-center gap-2 rounded-full bg-forest-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-forest-700 dark:text-forest-300"><Shield className="h-4 w-4" />Privacy information</div><h1 className="text-3xl font-bold text-foreground sm:text-4xl">Privacy Policy</h1><p className="mt-2 text-xs text-[var(--muted)]">Effective December 8, 2026</p></div>
+    <div className="space-y-7 rounded-3xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6 text-sm leading-7 text-[var(--muted)] sm:p-9">
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Information stored in your browser</h2><p>Wildlife Atlas stores recent searches, saved species, and recently viewed species in your browser’s local storage. This information is not sent to Wildlife Atlas as an account record. Clearing browser storage removes it.</p></section>
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Accounts</h2><p>Account creation and sign-in are disabled unless the site operator configures Supabase. If enabled, Supabase processes the email, display name, authentication credentials, and session needed to provide the account. Wildlife Atlas does not receive or store your password. Contact the site operator to request account deletion.</p></section>
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Searches and external services</h2><p>When you search or open a profile, the server sends taxon names or identifiers to the biodiversity sources needed for the result, including GBIF and, when relevant, Catalogue of Life, iNaturalist, WoRMS, Encyclopedia of Life, Wikimedia, and IUCN when configured. The occurrence map also loads map tiles from OpenStreetMap. These providers and the hosting provider may process request and technical information under their own policies.</p></section>
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Caching and logs</h2><p>The server temporarily caches public biodiversity responses. When the operator configures Supabase caching, cached source payloads are stored there until their expiration. The hosting platform may retain operational logs according to its own retention settings. No advertising or analytics tracker is included in this application.</p></section>
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Wildlife locations</h2><p>The map displays GBIF occurrence observations and specimens. They are not claims of native range or current presence. Coordinates may be generalized by the source, and some sensitive records may not be available.</p></section>
+      <section><h2 className="mb-2 text-base font-bold text-foreground">Questions or requests</h2><p>Use the Contact page for the project’s issue link. Issues are public on GitHub. Wildlife Atlas does not currently provide an in-app account deletion or data export workflow.</p></section>
     </div>
-  );
+  </main>;
 }
-

@@ -1,16 +1,15 @@
 export const SITE = {
   name: "Wildlife Atlas",
-  tagline: "Explore Every Species. Understand Every Life. Protect Our Planet.",
+  tagline: "Find an animal. Follow its story.",
   description:
-    "A comprehensive global animal encyclopedia and biodiversity research platform covering mammals, birds, reptiles, amphibians, fish, insects, and every corner of the animal kingdom.",
+    "Explore animal species through accepted taxonomy, photographs, distribution records, and sourced field notes.",
   url: "https://wildlife-atlas.org",
 } as const;
 
 export const NAV_LINKS = [
-  { label: "Explore", href: "/explore" },
-  { label: "Categories", href: "/categories" },
+  { label: "Animals", href: "/explore" },
+  { label: "Groups", href: "/categories" },
   { label: "Conservation", href: "/conservation" },
-  { label: "Research Tools", href: "/tools" },
 ] as const;
 
 export const CONTINENTS = [
@@ -34,17 +33,8 @@ export const HABITATS = [
   { name: "Coral Reef", slug: "coral-reef", icon: "Shell", description: "Underwater calcareous structures built by colonial cnidarians." },
 ] as const;
 
-export const IUCN_LABELS: Record<string, { label: string; color: string; textColor: string }> = {
-  EX: { label: "Extinct", color: "bg-black", textColor: "text-white" },
-  EW: { label: "Extinct in Wild", color: "bg-purple-900", textColor: "text-white" },
-  CR: { label: "Critically Endangered", color: "bg-red-700", textColor: "text-white" },
-  EN: { label: "Endangered", color: "bg-orange-600", textColor: "text-white" },
-  VU: { label: "Vulnerable", color: "bg-yellow-600", textColor: "text-white" },
-  NT: { label: "Near Threatened", color: "bg-lime-700", textColor: "text-white" },
-  LC: { label: "Least Concern", color: "bg-green-700", textColor: "text-white" },
-  DD: { label: "Data Deficient", color: "bg-slate-500", textColor: "text-white" },
-  NE: { label: "Not Evaluated", color: "bg-gray-400", textColor: "text-gray-900" },
-};
+// Intentionally empty until a permitted, attributed Red List source is configured.
+export const IUCN_LABELS: Record<string, { label: string; color: string; textColor: string }> = {};
 
 export const CONFIDENCE_LABELS: Record<string, { label: string; color: string }> = {
   verified: { label: "Verified", color: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" },

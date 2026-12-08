@@ -1,184 +1,78 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
+import { getBrowserSupabase } from "@/lib/supabase/client";
 
-export interface UserSession {
-  id: string;
-  email: string;
-  name: string;
-  role: "free" | "premium" | "admin";
-  isLifetimePremium: boolean;
-  avatarUrl?: string;
-  joinedAt: string;
-  currencyPreference: "INR" | "USD";
-}
-
+export interface UserSession { id: string; email: string; name: string; role: "free" | "admin"; avatarUrl?: string; joinedAt: string; accessToken: string }
 interface AuthContextType {
-  user: UserSession | null;
-  isLoading: boolean;
-  login: (email: string, role?: "free" | "premium" | "admin") => Promise<void>;
-  register: (name: string, email: string) => Promise<void>;
-  logout: () => void;
-  restoreEntitlement: () => Promise<boolean>;
-  upgradeToPremium: () => void;
+  user: UserSession | null; isLoading: boolean; isConfigured: boolean; isPasswordRecovery: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<boolean>;
+  resetPassword: (email: string) => Promise<void>; updatePassword: (password: string) => Promise<void>;
+  logout: () => Promise<void>;
+}
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const client = getBrowserSupabase();
+
+function mapUser(user: User, session?: Session | null): UserSession {
+  return {
+    id: user.id,
+    email: user.email ?? "",
+    name: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email?.split("@")[0] ?? "Researcher"),
+    role: user.app_metadata?.role === "admin" ? "admin" : "free",
+    avatarUrl: typeof user.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : undefined,
+    joinedAt: user.created_at,
+    accessToken: session?.access_token ?? "",
+  };
 }
 
-const DEMO_USERS: Record<string, UserSession> = {
-  "admin@wildlife-atlas.org": {
-    id: "usr_admin_001",
-    email: "admin@wildlife-atlas.org",
-    name: "Dr. Evelyn Reed (Lead Taxonomist)",
-    role: "admin",
-    isLifetimePremium: true,
-    joinedAt: "2024-01-15T00:00:00.000Z",
-    currencyPreference: "USD",
-  },
-  "researcher@nature.org": {
-    id: "usr_prem_002",
-    email: "researcher@nature.org",
-    name: "Prof. Rajesh Sharma",
-    role: "premium",
-    isLifetimePremium: true,
-    joinedAt: "2024-03-10T00:00:00.000Z",
-    currencyPreference: "INR",
-  },
-  "user@example.com": {
-    id: "usr_free_003",
-    email: "user@example.com",
-    name: "Alex Thorne",
-    role: "free",
-    isLifetimePremium: false,
-    joinedAt: "2024-05-01T00:00:00.000Z",
-    currencyPreference: "USD",
-  },
-};
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+function requireClient() {
+  if (!client) throw new Error("Accounts are unavailable until Supabase URL and anonymous key are configured.");
+  return client;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
-    // Check localStorage for persisted demo session
-    const stored = localStorage.getItem("wildlife_atlas_user_session");
-    if (stored) {
-      try {
-        setUser(JSON.parse(stored));
-      } catch {
-        localStorage.removeItem("wildlife_atlas_user_session");
-      }
-    } else {
-      // Default initial mock session for effortless review (Free user)
-      const defaultUser = DEMO_USERS["user@example.com"];
-      setUser(defaultUser);
-      localStorage.setItem("wildlife_atlas_user_session", JSON.stringify(defaultUser));
-    }
-    setIsLoading(false);
+    if (!client) { setIsLoading(false); return; }
+    let alive = true;
+    client.auth.getSession().then(({ data }) => { if (alive) { setUser(data.session ? mapUser(data.session.user, data.session) : null); setIsLoading(false); } }).catch(() => { if (alive) { setUser(null); setIsLoading(false); } });
+    const { data: { subscription } } = client.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
+      setUser(session ? mapUser(session.user, session) : null);
+      setIsPasswordRecovery(event === "PASSWORD_RECOVERY");
+      setIsLoading(false);
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
   }, []);
 
-  const login = async (email: string, forcedRole?: "free" | "premium" | "admin") => {
-    setIsLoading(true);
-    await new Promise((res) => setTimeout(res, 400));
+  const value = useMemo<AuthContextType>(() => ({
+    user, isLoading, isConfigured: Boolean(client), isPasswordRecovery,
+    login: async (email, password) => {
+      const { error } = await requireClient().auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw new Error(error.message);
+    },
+    register: async (name, email, password) => {
+      const { data, error } = await requireClient().auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: `${window.location.origin}/account` } });
+      if (error) throw new Error(error.message);
+      if (data.session && data.user) setUser(mapUser(data.user, data.session));
+      return Boolean(data.session);
+    },
+    resetPassword: async (email) => {
+      const { error } = await requireClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+      if (error) throw new Error(error.message);
+    },
+    updatePassword: async (password) => {
+      const { error } = await requireClient().auth.updateUser({ password });
+      if (error) throw new Error(error.message);
+      setIsPasswordRecovery(false);
+    },
+    logout: async () => { if (client) await client.auth.signOut(); setUser(null); },
+  }), [user, isLoading, isPasswordRecovery]);
 
-    let matched = DEMO_USERS[email.toLowerCase()];
-    if (!matched) {
-      matched = {
-        id: `usr_${Date.now()}`,
-        email: email.toLowerCase(),
-        name: email.split("@")[0].replace(".", " ").replace(/^./, (c) => c.toUpperCase()),
-        role: forcedRole || "free",
-        isLifetimePremium: forcedRole === "premium" || forcedRole === "admin",
-        joinedAt: new Date().toISOString(),
-        currencyPreference: email.endsWith(".in") ? "INR" : "USD",
-      };
-    } else if (forcedRole) {
-      matched = {
-        ...matched,
-        role: forcedRole,
-        isLifetimePremium: forcedRole === "premium" || forcedRole === "admin",
-      };
-    }
-
-    setUser(matched);
-    localStorage.setItem("wildlife_atlas_user_session", JSON.stringify(matched));
-    setIsLoading(false);
-  };
-
-  const register = async (name: string, email: string) => {
-    setIsLoading(true);
-    await new Promise((res) => setTimeout(res, 400));
-    const newUser: UserSession = {
-      id: `usr_${Date.now()}`,
-      name,
-      email: email.toLowerCase(),
-      role: "free",
-      isLifetimePremium: false,
-      joinedAt: new Date().toISOString(),
-      currencyPreference: email.endsWith(".in") ? "INR" : "USD",
-    };
-    setUser(newUser);
-    localStorage.setItem("wildlife_atlas_user_session", JSON.stringify(newUser));
-    setIsLoading(false);
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("wildlife_atlas_user_session");
-  };
-
-  const restoreEntitlement = async (): Promise<boolean> => {
-    setIsLoading(true);
-    await new Promise((res) => setTimeout(res, 600));
-    if (user) {
-      const updated: UserSession = {
-        ...user,
-        role: "premium",
-        isLifetimePremium: true,
-      };
-      setUser(updated);
-      localStorage.setItem("wildlife_atlas_user_session", JSON.stringify(updated));
-      setIsLoading(false);
-      return true;
-    }
-    setIsLoading(false);
-    return false;
-  };
-
-  const upgradeToPremium = () => {
-    if (user) {
-      const updated: UserSession = {
-        ...user,
-        role: user.role === "admin" ? "admin" : "premium",
-        isLifetimePremium: true,
-      };
-      setUser(updated);
-      localStorage.setItem("wildlife_atlas_user_session", JSON.stringify(updated));
-    }
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        login,
-        register,
-        logout,
-        restoreEntitlement,
-        upgradeToPremium,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
-}
-
+export function useAuth() { const context = useContext(AuthContext); if (!context) throw new Error("useAuth must be used within an AuthProvider"); return context; }

@@ -115,7 +115,7 @@ export const SAMPLE_ANIMALS: SampleAnimal[] = [
     populationTrend: "Decreasing",
     populationEstimate: "~3,000",
     shortDescription:
-      "The Komodo dragon is the world's largest living lizard, endemic to a handful of islands in southeastern Indonesia. It is an apex predator that relies on a combination of serrated teeth, powerful claws, and venom-secreting glands to subdue prey as large as water buffalo. Despite its bulk, it is capable of sprinting at speeds up to 20 km/h over short distances. Rising sea levels and shrinking habitat driven by climate change have led to its recent uplisting to Endangered on the IUCN Red List.",
+      "The Komodo dragon is the world's largest living lizard, endemic to a handful of islands in southeastern Indonesia. It is an apex predator that relies on a combination of serrated teeth, powerful claws, and venom-secreting glands to subdue prey as large as water buffalo. Despite its bulk, it is capable of sprinting at speeds up to 20 km/h over short distances. ",
     primaryHabitats: ["Tropical dry forest", "Savanna", "Coastal scrubland"],
     continents: ["Asia"],
     imageUrl:

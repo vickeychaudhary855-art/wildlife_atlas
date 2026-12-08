@@ -8,9 +8,7 @@ import { IUCN_LABELS } from "@/lib/constants";
 import { SAMPLE_ANIMALS } from "@/data/sampleAnimals";
 
 export function EndangeredSection() {
-  const endangered = SAMPLE_ANIMALS.filter((a) =>
-    ["CR", "EN"].includes(a.conservationStatus)
-  ).slice(0, 4);
+  const endangered = SAMPLE_ANIMALS.filter((a) => a.featured).slice(0, 4);
 
   const rare = SAMPLE_ANIMALS.filter((a) => a.rare).slice(0, 2);
   const combined = [...endangered, ...rare].reduce((acc, a) => {
@@ -26,12 +24,10 @@ export function EndangeredSection() {
           <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-foreground">
-              Species at Critical Risk
+              Curated Species
             </h3>
             <p className="text-sm text-[var(--muted)] mt-1">
-              These species face imminent extinction risk. Population data reflects the
-              latest available assessments. Estimates may carry significant uncertainty
-              — see individual profiles for confidence levels and methodology.
+              Explore selected animal profiles. Conservation assessments are omitted until a licensed source can be verified.
             </p>
           </div>
         </div>
@@ -43,7 +39,7 @@ export function EndangeredSection() {
             <div className="flex items-center gap-2 mb-6">
               <Shield className="w-5 h-5 text-red-500" />
               <h2 className="text-2xl font-bold text-foreground">
-                Endangered & Critically Endangered
+                Featured Animal Profiles
               </h2>
             </div>
             <div className="space-y-4">

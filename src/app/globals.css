@@ -3,21 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --background: #fbfaf7;
-  --foreground: #18221b;
-  --card-bg: #ffffff;
-  --card-border: #e6e3da;
-  --muted: #64746b;
-  --accent-forest: #204734;
-}
-
-.dark {
-  --background: #090e0b;
+  --background: #0b130e;
   --foreground: #edf3ee;
-  --card-bg: #111a14;
-  --card-border: #1f3025;
-  --muted: #95a89c;
-  --accent-forest: #3d8d64;
+  --card-bg: #121d15;
+  --card-border: #26372b;
+  --muted: #9aaa9e;
+  --accent-forest: #5ea984;
+  color-scheme: dark;
 }
 
 body {
@@ -25,6 +17,43 @@ body {
   background: var(--background);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2 {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  letter-spacing: -0.025em;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(132 204 22 / 70%);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  color: var(--foreground);
+}
+
+::selection {
+  color: #10251b;
+  background: #d9f99d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Custom scrollbars for clean scientific presentation */

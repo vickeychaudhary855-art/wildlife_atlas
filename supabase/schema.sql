@@ -39,7 +39,6 @@ CREATE TYPE population_trend AS ENUM (
 
 CREATE TYPE user_role AS ENUM (
   'free',
-  'premium',
   'admin'
 );
 
@@ -50,13 +49,7 @@ CREATE TYPE sync_status AS ENUM (
   'auto_applied'
 );
 
-CREATE TYPE payment_status AS ENUM (
-  'created',
-  'pending',
-  'verified',
-  'failed',
-  'refunded'
-);
+
 
 -- 3. TAXONOMY AND ANIMAL REGISTRY
 CREATE TABLE taxonomic_groups (
@@ -237,7 +230,7 @@ CREATE TABLE conservation_assessments (
 
 CREATE INDEX idx_conservation_animal ON conservation_assessments(animal_id);
 
--- 8. PREMIUM RESEARCH MODULES (A THROUGH O)
+-- 8. RESEARCH MODULES (A THROUGH O)
 CREATE TABLE research_sections (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   animal_id UUID NOT NULL REFERENCES animals(id) ON DELETE CASCADE,
@@ -299,46 +292,17 @@ CREATE TABLE update_history (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 11. USERS, ENTITLEMENTS & PAYMENTS
+-- 11. USER ACCOUNTS
 CREATE TABLE users_profile (
-  id UUID PRIMARY KEY, -- Maps to auth.users.id in Supabase
+  id UUID PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   full_name VARCHAR(255),
   role user_role DEFAULT 'free',
   avatar_url TEXT,
   country VARCHAR(64),
-  currency_preference VARCHAR(3) DEFAULT 'USD',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
-CREATE TABLE user_entitlements (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID NOT NULL REFERENCES users_profile(id) ON DELETE CASCADE,
-  is_lifetime_premium BOOLEAN DEFAULT false,
-  entitlement_source VARCHAR(64) DEFAULT 'direct_purchase', -- direct_purchase, grant, promo
-  granted_at TIMESTAMPTZ DEFAULT NOW(),
-  revoked_at TIMESTAMPTZ,
-  UNIQUE(user_id)
-);
-
-CREATE TABLE payments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID NOT NULL REFERENCES users_profile(id),
-  gateway_provider VARCHAR(64) NOT NULL, -- 'stripe_sandbox', 'razorpay_sandbox', etc.
-  transaction_reference VARCHAR(128) UNIQUE NOT NULL,
-  order_reference VARCHAR(128) NOT NULL,
-  currency VARCHAR(3) NOT NULL, -- 'INR' or 'USD'
-  amount_cents_or_paise BIGINT NOT NULL, -- 3000 for ₹30 INR, 100 for $1.00 USD
-  status payment_status DEFAULT 'created',
-  verified_by_webhook BOOLEAN DEFAULT false,
-  webhook_payload JSONB,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX idx_payments_user ON payments(user_id);
-CREATE INDEX idx_payments_trans ON payments(transaction_reference);
 
 -- 12. ADMIN AUDIT LOGS
 CREATE TABLE admin_audit_logs (
@@ -359,8 +323,6 @@ ALTER TABLE animal_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE animal_images ENABLE ROW LEVEL SECURITY;
 ALTER TABLE research_sections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users_profile ENABLE ROW LEVEL SECURITY;
-ALTER TABLE user_entitlements ENABLE ROW LEVEL SECURITY;
-ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Public can read published animals, free profiles, and images
@@ -376,35 +338,19 @@ CREATE POLICY "Public can view animal images"
   ON animal_images FOR SELECT
   USING (true);
 
--- Research sections: Only premium users or admins can read full research payloads
-CREATE POLICY "Premium users and admins can view research sections"
+-- Research sections are available to all visitors.
+CREATE POLICY "Public can view research sections"
   ON research_sections FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM user_entitlements
-      WHERE user_entitlements.user_id = auth.uid()
-        AND user_entitlements.is_lifetime_premium = true
-    )
-    OR
-    EXISTS (
-      SELECT 1 FROM users_profile
-      WHERE users_profile.id = auth.uid()
-        AND users_profile.role = 'admin'
-    )
-  );
+  USING (true);
 
--- Users can read their own profile & entitlements
+-- Users can read their own profile
 CREATE POLICY "Users can read own profile"
   ON users_profile FOR SELECT
   USING (auth.uid() = id);
 
-CREATE POLICY "Users can read own entitlements"
-  ON user_entitlements FOR SELECT
-  USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can view own payments"
-  ON payments FOR SELECT
-  USING (auth.uid() = user_id);
+
+
 
 -- Admins have full access
 CREATE POLICY "Admins full management on animals"

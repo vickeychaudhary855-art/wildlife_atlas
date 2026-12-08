@@ -226,7 +226,7 @@ export interface ScientificReference {
   formattedCitation: string;
 }
 
-export interface PremiumResearchProfile {
+export interface ExtendedResearchProfile {
   classification: ResearchSectionAClassification;
   physicalBiology: ResearchSectionBPhysicalBiology;
   genetics: ResearchSectionCGenetics;
@@ -254,24 +254,6 @@ export interface AnimalSpecies {
   rare?: boolean;
   freeProfile: FreeAnimalProfile;
   images: AnimalImage[];
-  premiumResearch?: PremiumResearchProfile;
   lastUpdated: string;
-}
-
-export interface UserEntitlement {
-  userId: string;
-  isLifetimePremium: boolean;
-  source: string;
-  grantedAt: string;
-}
-
-export type SupportedCurrency = "INR" | "USD";
-
-export interface PricingPlan {
-  currency: SupportedCurrency;
-  symbol: string;
-  amount: number;
-  displayText: string;
-  details: string;
 }
 

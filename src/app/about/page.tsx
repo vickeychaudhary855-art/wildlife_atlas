@@ -1,71 +1,14 @@
-import { TreePine, ShieldCheck, Heart, Award } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Heart, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 
-export const metadata = {
-  title: "About Us — Wildlife Atlas",
-  description: "Global animal encyclopedia and scientific biodiversity research platform.",
-};
+export const metadata = { title: "About Wildlife Atlas", description: "A visual, source-linked guide to animal species and taxonomy." };
 
 export default function AboutPage() {
-  return (
-    <div className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-      <div className="text-center mb-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-500/10 text-forest-600 dark:text-forest-400 text-xs font-semibold uppercase tracking-wider mb-4">
-          <TreePine className="w-4 h-4" />
-          <span>Our Scientific Mission</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground tracking-tight">
-          About Wildlife Atlas
-        </h1>
-        <p className="mt-4 text-base sm:text-lg text-[var(--muted)] leading-relaxed">
-          &ldquo;Explore Every Species. Understand Every Life. Protect Our Planet.&rdquo;
-        </p>
-      </div>
-
-      <div className="space-y-10 text-sm leading-relaxed text-[var(--muted)]">
-        <div className="p-8 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] shadow-sm space-y-4">
-          <h2 className="text-xl font-bold text-foreground">
-            A Serious Global Biodiversity Encyclopedia
-          </h2>
-          <p>
-            Wildlife Atlas was created to bridge the divide between high-density scientific literature and public environmental awareness.
-            Rather than generic wildlife trivia or superficial blogs, we curate rigorous, peer-reviewed taxonomic data covering all branches
-            of the animal kingdom — from large terrestrial megafauna and deep-sea marine mammals to insects, arachnids, molluscs, and marine invertebrates.
-          </p>
-          <p>
-            Every animal in our database is referenced using standardized taxonomic identifiers from the Catalogue of Life (COL) and
-            Global Biodiversity Information Facility (GBIF). We strictly distinguish verified census baselines from statistical estimations.
-          </p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)]">
-            <ShieldCheck className="w-6 h-6 text-emerald-600 mb-3" />
-            <h3 className="font-bold text-foreground text-base mb-1">Empirical Scientific Honesty</h3>
-            <p className="text-xs">
-              We never invent undocumented scientific metrics. Missing, estimated, historical, and uncertain data are explicitly marked with transparency badges.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)]">
-            <Heart className="w-6 h-6 text-red-500 mb-3" />
-            <h3 className="font-bold text-foreground text-base mb-1">Accessible Lifetime Access</h3>
-            <p className="text-xs">
-              By rejecting predatory monthly subscriptions in favor of a one-time lifetime model (₹30 INR in India / $1 USD internationally), we ensure students, researchers, and naturalists everywhere can access full research dossiers.
-            </p>
-          </div>
-        </div>
-
-        <div className="p-8 rounded-3xl bg-forest-950 text-white space-y-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" />
-            <span>Ethical Standards & Licensing</span>
-          </h2>
-          <p className="text-forest-200/90 text-xs sm:text-sm">
-            All photography displayed across the platform respects Creative Commons and open commercial licenses with strict photographer attribution.
-            Commercial API integrations exclude non-commercial restrictors, guaranteeing full compliance with international open science charters.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+  return <div className="min-h-screen pb-20">
+    <section className="bg-[#10251b] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8"><div className="mx-auto max-w-7xl"><p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200"><Leaf className="h-4 w-4 text-lime-300" /> About the atlas</p><h1 className="mt-4 max-w-3xl font-serif text-4xl font-medium leading-tight sm:text-6xl">Curiosity, with a trail back to the evidence.</h1><p className="mt-5 max-w-2xl text-sm leading-7 text-emerald-50/75 sm:text-base">Wildlife Atlas helps people discover animal species through accepted names, taxonomy, photographs, and linked source material.</p></div></section>
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"><div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
+      <article className="rounded-[1.5rem] border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest-500/10 text-forest-700 dark:text-forest-300"><BookOpen className="h-6 w-6" /></div><h2 className="mt-5 font-serif text-3xl font-medium text-foreground">An open door to animal discovery</h2><p className="mt-4 text-sm leading-7 text-[var(--muted)]">Search by common or scientific name, then follow a species into its classification and the sources available for it. Each record can be incomplete; coverage depends on the connected biodiversity sources.</p><Link href="/explore" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-forest-700 underline dark:text-forest-300">Start exploring <ArrowRight className="h-4 w-4" /></Link></article>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1"><article className="rounded-[1.5rem] border border-[var(--card-border)] bg-[#f1eee5] p-6 dark:bg-[#142219]"><ShieldCheck className="h-6 w-6 text-forest-700 dark:text-forest-300" /><h3 className="mt-3 font-semibold text-foreground">Show the source</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Taxonomy, observations, descriptions, and photographs link back to their providers.</p></article><article className="rounded-[1.5rem] border border-[var(--card-border)] bg-[#f1eee5] p-6 dark:bg-[#142219]"><Heart className="h-6 w-6 text-rose-600 dark:text-rose-300" /><h3 className="mt-3 font-semibold text-foreground">Leave gaps visible</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Missing assessments or historical data are marked as unavailable instead of guessed.</p></article></div>
+    </div><aside className="mt-5 flex flex-col gap-4 rounded-[1.5rem] bg-[#183c29] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8"><div><p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-lime-200"><Sparkles className="h-4 w-4" /> Follow your curiosity</p><h2 className="mt-2 font-serif text-2xl font-medium">Pick an animal and see where it leads.</h2></div><Link href="/explore" className="inline-flex w-fit items-center gap-2 rounded-xl bg-lime-200 px-5 py-3 text-sm font-bold text-forest-950">Search species <ArrowRight className="h-4 w-4" /></Link></aside></section>
+  </div>;
 }

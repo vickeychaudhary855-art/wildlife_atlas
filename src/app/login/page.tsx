@@ -1,139 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Leaf } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { TreePine, ArrowRight, ShieldCheck, User } from "lucide-react";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const { login, isLoading } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await login(email);
-    router.push("/account");
-  };
-
-  const handleQuickLogin = async (role: "free" | "premium" | "admin") => {
-    const emails = {
-      free: "user@example.com",
-      premium: "researcher@nature.org",
-      admin: "admin@wildlife-atlas.org",
-    };
-    await login(emails[role], role);
-    if (role === "admin") {
-      router.push("/admin");
-    } else {
-      router.push("/account");
-    }
-  };
-
-  return (
-    <div className="py-16 px-4 max-w-md mx-auto">
-      <div className="text-center mb-8">
-        <Link href="/" className="inline-flex items-center gap-2 mb-3">
-          <TreePine className="w-8 h-8 text-forest-600 dark:text-forest-400" />
-          <span className="text-2xl font-bold text-foreground">Wildlife Atlas</span>
-        </Link>
-        <h1 className="text-2xl font-extrabold text-foreground">Sign In to Your Account</h1>
-        <p className="text-xs text-[var(--muted)] mt-1">
-          Access research dossiers, saved taxonomic filters, and lifetime entitlements.
-        </p>
-      </div>
-
-      <div className="p-8 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] shadow-xl space-y-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="biologist@domain.org"
-              className="w-full px-4 py-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Password
-              </label>
-              <Link
-                href="/reset-password"
-                className="text-xs text-forest-600 dark:text-forest-400 hover:underline"
-              >
-                Forgot?
-              </Link>
-            </div>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full px-4 py-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3 px-4 rounded-xl bg-forest-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-forest-500 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <span>{isLoading ? "Signing In..." : "Sign In"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        <div className="relative flex py-2 items-center">
-          <div className="flex-grow border-t border-[var(--card-border)]" />
-          <span className="flex-shrink mx-4 text-[10px] uppercase font-bold text-[var(--muted)]">
-            Instant Demo Access
-          </span>
-          <div className="flex-grow border-t border-[var(--card-border)]" />
-        </div>
-
-        {/* Quick Demo Switcher */}
-        <div className="grid grid-cols-3 gap-2 text-[11px]">
-          <button
-            onClick={() => handleQuickLogin("free")}
-            className="p-2 rounded-xl border border-[var(--card-border)] hover:bg-forest-500/10 text-center font-medium transition-colors"
-          >
-            <User className="w-4 h-4 mx-auto mb-1 text-slate-500" />
-            <span>Free User</span>
-          </button>
-          <button
-            onClick={() => handleQuickLogin("premium")}
-            className="p-2 rounded-xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/15 text-center font-medium transition-colors"
-          >
-            <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-amber-500" />
-            <span>Premium</span>
-          </button>
-          <button
-            onClick={() => handleQuickLogin("admin")}
-            className="p-2 rounded-xl border border-forest-500/30 bg-forest-500/10 hover:bg-forest-500/20 text-center font-medium transition-colors"
-          >
-            <TreePine className="w-4 h-4 mx-auto mb-1 text-forest-600" />
-            <span>Admin</span>
-          </button>
-        </div>
-
-        <p className="text-center text-xs text-[var(--muted)] pt-2">
-          Don&apos;t have an account yet?{" "}
-          <Link href="/register" className="font-semibold text-forest-600 dark:text-forest-400 hover:underline">
-            Register for free
-          </Link>
-        </p>
-      </div>
-    </div>
-  );
+  const router = useRouter(); const { login, isLoading, isConfigured } = useAuth();
+  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [error, setError] = useState("");
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError("");
+    try { await login(email, password); router.push("/account"); }
+    catch (reason) { setError((reason as Error).message || "Could not sign in. Check your details and try again."); }
+  }
+  return <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-16 sm:px-6"><div className="mb-8"><Link href="/" className="inline-flex items-center gap-3"><Leaf className="h-8 w-8 text-forest-600" /><span className="font-serif text-2xl font-bold text-foreground">Wildlife Atlas</span></Link></div><h1 className="text-3xl font-bold text-foreground">Sign in</h1><p className="mt-2 text-sm text-[var(--muted)]">Sign in to your Wildlife Atlas account.</p>
+    {!isConfigured && <p role="status" className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">Account access is disabled until Supabase is configured. Animal search and profiles remain available.</p>}
+    <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6"><label className="block text-sm font-medium text-foreground">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-4 py-3" /></label><label className="block text-sm font-medium text-foreground">Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-4 py-3" /></label>{error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}<button disabled={!isConfigured || isLoading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest-800 px-4 py-3 font-semibold text-white disabled:opacity-50">{isLoading ? "Signing in…" : "Sign in"}<ArrowRight className="h-4 w-4" /></button><div className="flex justify-between text-sm"><Link href="/reset-password" className="text-forest-700 underline dark:text-forest-300">Forgot password?</Link><Link href="/register" className="text-forest-700 underline dark:text-forest-300">Create account</Link></div></form>
+  </div>;
 }
-

@@ -1,84 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { TreePine, ArrowRight, CheckCircle2, ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export default function ResetPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      setSent(true);
-    }
-  };
-
-  return (
-    <div className="py-16 px-4 max-w-md mx-auto">
-      <div className="text-center mb-8">
-        <Link href="/" className="inline-flex items-center gap-2 mb-3">
-          <TreePine className="w-8 h-8 text-forest-600 dark:text-forest-400" />
-          <span className="text-2xl font-bold text-foreground">Wildlife Atlas</span>
-        </Link>
-        <h1 className="text-2xl font-extrabold text-foreground">Reset Your Password</h1>
-        <p className="text-xs text-[var(--muted)] mt-1">
-          Enter your registered email and we will send you a secure recovery link.
-        </p>
-      </div>
-
-      <div className="p-8 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] shadow-xl">
-        {sent ? (
-          <div className="text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <h2 className="text-lg font-bold text-foreground">Recovery Link Dispatched</h2>
-            <p className="text-xs text-[var(--muted)] leading-relaxed">
-              If an account exists for <strong className="text-foreground">{email}</strong>, you will receive password reset instructions shortly.
-            </p>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-forest-600 dark:text-forest-400 hover:underline pt-2"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Login</span>
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Registered Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="researcher@university.edu"
-                className="w-full px-4 py-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-forest-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-forest-500 transition-colors flex items-center justify-center gap-2"
-            >
-              <span>Send Recovery Link</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <div className="text-center pt-2">
-              <Link href="/login" className="text-xs text-[var(--muted)] hover:text-foreground">
-                Cancel and return to Sign In
-              </Link>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
-  );
+  const { resetPassword, updatePassword, isPasswordRecovery, isConfigured } = useAuth();
+  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [sent, setSent] = useState(false); const [done, setDone] = useState(false); const [error, setError] = useState("");
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError("");
+    try {
+      if (isPasswordRecovery) { await updatePassword(password); setDone(true); }
+      else { await resetPassword(email); setSent(true); }
+    } catch (reason) { setError((reason as Error).message || "The password request failed."); }
+  }
+  return <div className="mx-auto max-w-md px-4 py-16"><h1 className="text-3xl font-bold text-foreground">{isPasswordRecovery ? "Choose a new password" : "Reset your password"}</h1><p className="mt-2 text-sm text-[var(--muted)]">{isPasswordRecovery ? "Enter a new password for your account." : "We’ll email a secure recovery link if the account exists."}</p>
+    {!isConfigured && <p role="status" className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">Password recovery is unavailable until Supabase is configured.</p>}
+    {done || sent ? <div role="status" className="mt-6 rounded-2xl border border-emerald-500/20 bg-[var(--card-bg)] p-6"><CheckCircle2 className="mb-3 h-7 w-7 text-emerald-600" /><p className="text-sm text-foreground">{done ? "Your password has been updated." : "If the account exists, recovery instructions have been sent."}</p><Link href="/login" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-forest-700 underline dark:text-forest-300"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link></div> : <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">{isPasswordRecovery ? <label className="block text-sm font-medium text-foreground">New password<input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-4 py-3" /></label> : <label className="block text-sm font-medium text-foreground">Email address<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-4 py-3" /></label>}{error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}<button disabled={!isConfigured} className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest-800 px-4 py-3 font-semibold text-white disabled:opacity-50">{isPasswordRecovery ? "Update password" : "Send recovery email"}<ArrowRight className="h-4 w-4" /></button></form>}
+  </div>;
 }
-

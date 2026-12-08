@@ -30,15 +30,7 @@ export default function AdminAuditLogsPage() {
       ip: "127.0.0.1 (Internal Cron)",
       timestamp: "2024-11-09 08:00:00 UTC",
     },
-    {
-      id: "log_004",
-      admin: "Payment Webhook Subsystem",
-      action: "ENTITLEMENT_LIFETIME_GRANTED",
-      target: "usr_prem_002 (Prof. Rajesh Sharma)",
-      details: "Granted permanent research access upon verified ₹30 INR transaction.",
-      ip: "Razorpay Webhook Verified IP",
-      timestamp: "2024-11-09 06:14:30 UTC",
-    },
+
   ];
 
   return (
@@ -59,7 +51,7 @@ export default function AdminAuditLogsPage() {
           Administrative & System Audit Logs
         </h1>
         <p className="text-xs text-[var(--muted)] mt-1">
-          Chronological, tamper-evident audit records documenting all taxonomic mutations, review approvals, and entitlement grants.
+          Chronological, tamper-evident audit records documenting all taxonomic mutations and curator review approvals.
         </p>
       </div>
 

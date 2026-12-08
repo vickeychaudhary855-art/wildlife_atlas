@@ -1,414 +1,147 @@
 "use client";
 
-import { useState, useTransition, useMemo, useEffect, Suspense } from "react";
-import Image from "next/image";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Search, Filter, ArrowUpDown, X, Globe, RefreshCw } from "lucide-react";
-import { SAMPLE_ANIMALS } from "@/data/sampleAnimals";
-import { TAXONOMIC_GROUPS } from "@/data/taxonomyGroups";
-import { HABITATS, IUCN_LABELS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import { useSearchParams, useRouter } from "next/navigation";
+import { ArrowRight, ArrowUpRight, PawPrint, Search, Sparkles } from "lucide-react";
+import { PersonalSpeciesShelf } from "@/components/species/PersonalSpeciesShelf";
+
+type Taxon = { key: number; scientificName: string; canonicalName?: string; rank: string; family?: string; order?: string; class?: string; phylum?: string; commonName: string | null; slug: string; extinct?: boolean };
+type Result = { results: Taxon[]; count: number; page: number; pageSize: number; source?: string; fallback?: boolean; error?: string };
+const GROUPS = [{ label: "All animals", value: "" }, { label: "Mammals", value: "Mammalia" }, { label: "Birds", value: "Aves" }, { label: "Reptiles", value: "Reptilia" }, { label: "Amphibians", value: "Amphibia" }, { label: "Fish", value: "Actinopterygii" }, { label: "Insects", value: "Insecta" }];
 
 function ExploreContent() {
-  const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
+  const params = useSearchParams();
+  const router = useRouter();
+  const initial = params.get("q") ?? "";
+  const initialClass = params.get("class") ?? "";
+  const initialExtinct = params.get("extinct") === "true";
+  const [query, setQuery] = useState(initial);
+  const [submitted, setSubmitted] = useState(initial);
+  const [page, setPage] = useState(1);
+  const [selectedClass, setSelectedClass] = useState(initialClass);
+  const [extinctOnly, setExtinctOnly] = useState(initialExtinct);
+  const [data, setData] = useState<Result | null>(null);
+  const [suggestions, setSuggestions] = useState<Taxon[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
 
-  // Filters state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedHabitat, setSelectedHabitat] = useState("all");
-  const [selectedContinent, setSelectedContinent] = useState("all");
-  const [selectedStatus, setSelectedStatus] = useState("all");
-  const [sortBy, setSortBy] = useState<"name" | "status" | "recent">("name");
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 9;
-
-  // Initialize from URL search parameters on mount
   useEffect(() => {
-    const qParam = searchParams.get("q");
-    const catParam = searchParams.get("category");
-    const habParam = searchParams.get("habitat");
-    const contParam = searchParams.get("continent");
-    const statParam = searchParams.get("status");
+    try { setSearchHistory(JSON.parse(localStorage.getItem("wildlife-atlas:searches") ?? "[]") as string[]); } catch { setSearchHistory([]); }
+  }, []);
 
-    if (qParam) setSearchQuery(qParam);
-    if (catParam) setSelectedCategory(catParam);
-    if (habParam) setSelectedHabitat(habParam);
-    if (contParam) setSelectedContinent(contParam);
-    if (statParam) setSelectedStatus(statParam);
-  }, [searchParams]);
+  useEffect(() => { setQuery(initial); setSubmitted(initial); }, [initial]);
+  useEffect(() => { setSelectedClass(initialClass); }, [initialClass]);
+  useEffect(() => { setExtinctOnly(initialExtinct); }, [initialExtinct]);
+  useEffect(() => {
+    if (!submitted.trim() && !selectedClass) { setData(null); return; }
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(`/api/species/search?q=${encodeURIComponent(submitted)}&page=${page}&limit=20${selectedClass ? `&class=${encodeURIComponent(selectedClass)}` : ""}${extinctOnly ? "&extinct=true" : ""}`, { signal: controller.signal })
+      .then(async (response) => { const result = await response.json(); if (!response.ok && !result.results) throw new Error(result.error || "Search is unavailable."); return result as Result; })
+      .then(setData).catch((error: unknown) => { if ((error as Error).name !== "AbortError") setData({ results: [], count: 0, page, pageSize: 20, error: (error as Error).message }); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [submitted, page, selectedClass, extinctOnly]);
 
-  // Filtered dataset
-  const filteredSpecies = useMemo(() => {
-    let result = [...SAMPLE_ANIMALS];
-
-    // Search query
-    if (searchQuery.trim().length > 0) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter(
-        (a) =>
-          a.commonName.toLowerCase().includes(q) ||
-          a.scientificName.toLowerCase().includes(q) ||
-          a.family.toLowerCase().includes(q) ||
-          a.genus.toLowerCase().includes(q) ||
-          a.order.toLowerCase().includes(q) ||
-          a.shortDescription.toLowerCase().includes(q)
-      );
+  useEffect(() => {
+    const value = query.trim();
+    if (value.length < 2 || value.toLocaleLowerCase() === submitted.trim().toLocaleLowerCase()) {
+      setSuggestions([]);
+      return;
     }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/species/search?q=${encodeURIComponent(value)}&limit=5${selectedClass ? `&class=${encodeURIComponent(selectedClass)}` : ""}${extinctOnly ? "&extinct=true" : ""}`, { signal: controller.signal })
+        .then((response) => response.json() as Promise<Result>)
+        .then((result) => setSuggestions(result.results ?? []))
+        .catch((error: unknown) => { if ((error as Error).name !== "AbortError") setSuggestions([]); });
+    }, 350);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query, submitted, selectedClass, extinctOnly]);
 
-    // Category filter
-    if (selectedCategory !== "all") {
-      result = result.filter((a) => a.category === selectedCategory);
-    }
-
-    // Habitat filter
-    if (selectedHabitat !== "all") {
-      const target = selectedHabitat.toLowerCase();
-      result = result.filter((a) =>
-        a.primaryHabitats.some((h) => h.toLowerCase().includes(target))
-      );
-    }
-
-    // Continent filter
-    if (selectedContinent !== "all") {
-      result = result.filter((a) =>
-        a.continents.some((c) => c.toLowerCase() === selectedContinent.toLowerCase())
-      );
-    }
-
-    // IUCN status filter
-    if (selectedStatus !== "all") {
-      result = result.filter((a) => a.conservationStatus === selectedStatus);
-    }
-
-    // Sorting
-    if (sortBy === "name") {
-      result.sort((a, b) => a.commonName.localeCompare(b.commonName));
-    } else if (sortBy === "status") {
-      const order = ["CR", "EN", "VU", "NT", "LC", "DD", "NE"];
-      result.sort((a, b) => {
-        const idxA = order.indexOf(a.conservationStatus);
-        const idxB = order.indexOf(b.conservationStatus);
-        return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = query.trim();
+    setPage(1); setSubmitted(value);
+    if (value) {
+      setSearchHistory((history) => {
+        const next = [value, ...history.filter((item) => item.toLocaleLowerCase() !== value.toLocaleLowerCase())].slice(0, 8);
+        try { localStorage.setItem("wildlife-atlas:searches", JSON.stringify(next)); } catch { /* Search works without browser storage. */ }
+        return next;
       });
     }
+    const next = new URLSearchParams();
+    if (value) next.set("q", value);
+    if (selectedClass) next.set("class", selectedClass);
+    if (extinctOnly) next.set("extinct", "true");
+    const search = next.toString();
+    router.replace(`/explore${search ? `?${search}` : ""}`);
+  }
 
-    return result;
-  }, [searchQuery, selectedCategory, selectedHabitat, selectedContinent, selectedStatus, sortBy]);
+  function selectGroup(value: string) {
+    setSelectedClass(value); setPage(1);
+    const next = new URLSearchParams();
+    if (submitted.trim()) next.set("q", submitted.trim());
+    if (value) next.set("class", value);
+    if (extinctOnly) next.set("extinct", "true");
+    const search = next.toString();
+    router.replace(`/explore${search ? `?${search}` : ""}`);
+  }
 
-  // Pagination
-  const totalPages = Math.ceil(filteredSpecies.length / itemsPerPage) || 1;
-  const paginatedSpecies = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredSpecies.slice(start, start + itemsPerPage);
-  }, [filteredSpecies, currentPage]);
+  function toggleExtinct(checked: boolean) {
+    setExtinctOnly(checked); setPage(1);
+    const next = new URLSearchParams();
+    if (submitted.trim()) next.set("q", submitted.trim());
+    if (selectedClass) next.set("class", selectedClass);
+    if (checked) next.set("extinct", "true");
+    router.replace(`/explore${next.size ? `?${next}` : ""}`);
+  }
 
-  const handleResetFilters = () => {
-    startTransition(() => {
-      setSearchQuery("");
-      setSelectedCategory("all");
-      setSelectedHabitat("all");
-      setSelectedContinent("all");
-      setSelectedStatus("all");
-      setSortBy("name");
-      setCurrentPage(1);
-    });
-  };
+  const pages = Math.max(1, Math.ceil((data?.count ?? 0) / 20));
+  const selectedLabel = GROUPS.find((group) => group.value === selectedClass)?.label;
 
-  const hasActiveFilters =
-    searchQuery !== "" ||
-    selectedCategory !== "all" ||
-    selectedHabitat !== "all" ||
-    selectedContinent !== "all" ||
-    selectedStatus !== "all";
+  return <div className="min-h-screen pb-20">
+    <section className="bg-[#10251b] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <p className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200"><Sparkles className="h-4 w-4 text-lime-300" /> Search the living world</p>
+        <div><h1 className="max-w-3xl font-serif text-4xl font-medium leading-tight tracking-tight sm:text-6xl">A name is the beginning of a story.</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-emerald-50/70 sm:text-base">Search animals by common or scientific name. Open a result for accepted taxonomy, photographs, recorded range, and sourced notes.</p></div>
+        <form onSubmit={submit} className="relative mt-8 max-w-4xl">
+          <label htmlFor="species-search" className="sr-only">Search common or scientific species name</label>
+          <div className="flex rounded-2xl border border-white/15 bg-[#101b14]/90 p-2 shadow-xl ring-1 ring-white/10 backdrop-blur-xl focus-within:ring-4 focus-within:ring-lime-200/25">
+            <Search className="ml-3 mt-3.5 h-5 w-5 shrink-0 text-emerald-200" />
+            <input id="species-search" list="recent-animal-searches" value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-white outline-none placeholder:text-white/45 sm:px-4 sm:text-lg" placeholder="Try lion or Panthera leo" />
+            <datalist id="recent-animal-searches">{searchHistory.map((item) => <option key={item} value={item} />)}</datalist>
+            <button className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-forest-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-700">Search <ArrowRight className="h-4 w-4" /></button>
+          </div>
+          {suggestions.length > 0 && <ul className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#10251b] shadow-xl" aria-label="Animal search suggestions">{suggestions.map((item) => <li key={item.key}><Link href={`/species/${item.key}`} onClick={() => setSuggestions([])} className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 text-left transition last:border-0 hover:bg-white/10"><span className="font-medium text-white">{item.commonName || item.canonicalName || item.scientificName}<span className="ml-3 text-sm italic text-emerald-100/70">{item.scientificName}</span></span><span className="shrink-0 text-[10px] uppercase tracking-wider text-emerald-100/60">{item.rank.toLowerCase()}</span></Link></li>)}</ul>}
+        </form>
+        <label className="mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white/90"><input type="checkbox" checked={extinctOnly} onChange={(event) => toggleExtinct(event.target.checked)} className="h-4 w-4 accent-lime-300" />Search extinct taxa in GBIF</label>
+        <div className="mt-5 flex flex-wrap gap-2">{GROUPS.map((group) => <button key={group.value || "all"} onClick={() => selectGroup(group.value)} className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${selectedClass === group.value ? "bg-lime-200 text-forest-950" : "border border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10"}`}>{group.label}</button>)}</div>
+      </div>
+    </section>
 
-  return (
-    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-          Global Species Catalogue
-        </h1>
-        <p className="mt-2 text-sm text-[var(--muted)] max-w-2xl">
-          Search and filter across taxonomic classes, biomes, biogeographic zones, and IUCN threat categories.
-        </p>
+    <PersonalSpeciesShelf />
+    <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-700 dark:text-forest-300">{submitted ? "Search results" : "Ready when you are"}</p><h2 className="mt-1 font-serif text-2xl font-medium text-foreground sm:text-3xl">{submitted ? `Looking for “${submitted}”` : selectedClass ? `${selectedLabel ?? "Animal"} search` : "What would you like to find?"}</h2></div>
+        <p aria-live="polite" className="text-sm text-[var(--muted)]">{loading ? "Searching the catalog…" : data ? `${data.count.toLocaleString()} matching name${data.count === 1 ? "" : "s"}${pages > 1 ? ` · page ${page} of ${pages}` : ""}` : selectedClass ? `Search within ${selectedLabel?.toLowerCase() ?? "this group"}.` : "Enter a name to begin."}</p>
       </div>
 
-      {/* Main Search Bar & Sort Controls */}
-      <div className="flex flex-col md:flex-row gap-4 mb-8">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--muted)] pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Search by common name, scientific binomial, family, genus..."
-            className="w-full pl-12 pr-10 py-3.5 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)] text-foreground placeholder:text-[var(--muted)] text-sm focus:outline-none focus:ring-2 focus:ring-forest-500/50 shadow-sm"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-foreground"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+      {data?.error && <p role="alert" className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">{data.error}</p>}
+      {data?.fallback && <p className="mb-4 rounded-xl bg-forest-500/5 p-3 text-xs text-[var(--muted)]">Using a cross-checked fallback taxonomy source.</p>}
 
-        {/* Sort dropdown */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex-shrink-0">
-            <ArrowUpDown className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)] pointer-events-none" />
-            <select
-              value={sortBy}
-              aria-label="Sort species by"
-              onChange={(e) => setSortBy(e.target.value as "name" | "status" | "recent")}
-              className="pl-10 pr-8 py-3.5 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)] text-foreground text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest-500/50 appearance-none shadow-sm cursor-pointer"
-            >
-              <option value="name">Sort by Name (A–Z)</option>
-              <option value="status">Sort by Threat Level (CR first)</option>
-            </select>
-          </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data?.results.map((taxon) => <Link key={taxon.key} href={`/species/${taxon.key}`} className="group relative overflow-hidden rounded-[1.5rem] border border-[var(--card-border)] bg-[var(--card-bg)] p-5 transition duration-300 hover:-translate-y-1 hover:border-forest-500/40 hover:shadow-xl hover:shadow-forest-950/5 sm:p-6">
+        <div className="absolute -right-7 -top-7 flex h-28 w-28 items-center justify-center rounded-full bg-forest-500/[0.07] text-forest-700/40 transition group-hover:scale-110 dark:text-forest-200/20"><PawPrint className="h-12 w-12" /></div>
+        <div className="relative"><div className="flex flex-wrap gap-2"><span className="inline-flex rounded-full bg-forest-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest-800 dark:text-forest-200">Accepted {taxon.rank.toLowerCase()}</span>{taxon.extinct && <span className="inline-flex rounded-full bg-stone-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-700 dark:text-stone-200">Listed extinct</span>}</div><h3 className="mt-5 font-serif text-2xl font-semibold leading-tight text-foreground">{taxon.commonName || taxon.canonicalName || taxon.scientificName}</h3><p className="mt-2 text-sm italic text-forest-700 dark:text-forest-300">{taxon.scientificName}</p><div className="mt-5 flex flex-wrap gap-1.5">{[taxon.class, taxon.order, taxon.family].filter(Boolean).map((rank) => <span key={rank} className="rounded-full border border-[var(--card-border)] px-2.5 py-1 text-[10px] text-[var(--muted)]">{rank}</span>)}</div><div className="mt-6 flex items-center justify-between border-t border-[var(--card-border)] pt-4 text-xs text-[var(--muted)]"><span>GBIF taxon {taxon.key}</span><span className="inline-flex items-center gap-1 font-semibold text-forest-700 dark:text-forest-300">Open field guide <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span></div></div>
+      </Link>)}</div>
 
-          {hasActiveFilters && (
-            <button
-              onClick={handleResetFilters}
-              className="px-4 py-3.5 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-red-500/20 transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Left Sidebar Filters */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="p-6 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] space-y-6">
-            <div className="flex items-center gap-2 font-bold text-foreground text-sm border-b border-[var(--card-border)] pb-3">
-              <Filter className="w-4 h-4 text-forest-600 dark:text-forest-400" />
-              <span>Refine Discovery</span>
-            </div>
-
-            {/* Category Filter */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
-                Taxonomic Group
-              </label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full p-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-              >
-                <option value="all">All Groups ({SAMPLE_ANIMALS.length})</option>
-                {TAXONOMIC_GROUPS.map((g) => (
-                  <option key={g.slug} value={g.slug}>
-                    {g.commonName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* IUCN Red List Filter */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
-                IUCN Red List Status
-              </label>
-              <select
-                value={selectedStatus}
-                onChange={(e) => {
-                  setSelectedStatus(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full p-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-              >
-                <option value="all">All Conservation Statuses</option>
-                <option value="CR">Critically Endangered (CR)</option>
-                <option value="EN">Endangered (EN)</option>
-                <option value="VU">Vulnerable (VU)</option>
-                <option value="NT">Near Threatened (NT)</option>
-                <option value="LC">Least Concern (LC)</option>
-                <option value="DD">Data Deficient (DD)</option>
-                <option value="NE">Not Evaluated (NE)</option>
-              </select>
-            </div>
-
-            {/* Continent Filter */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
-                Biogeographic Continent
-              </label>
-              <select
-                value={selectedContinent}
-                onChange={(e) => {
-                  setSelectedContinent(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full p-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-              >
-                <option value="all">All Continents</option>
-                {["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"].map(
-                  (c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-
-            {/* Habitat Filter */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
-                Habitat / Biome
-              </label>
-              <select
-                value={selectedHabitat}
-                onChange={(e) => {
-                  setSelectedHabitat(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full p-2.5 rounded-xl border bg-[var(--background)] border-[var(--card-border)] text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-forest-500/50"
-              >
-                <option value="all">All Habitats</option>
-                {HABITATS.map((h) => (
-                  <option key={h.slug} value={h.name}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Species Grid */}
-        <div className="lg:col-span-3">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-xs font-medium text-[var(--muted)]">
-              Showing <strong className="text-foreground">{filteredSpecies.length}</strong> catalogued species
-            </p>
-          </div>
-
-          {filteredSpecies.length === 0 ? (
-            <div className="text-center py-20 p-8 rounded-3xl border border-dashed border-[var(--card-border)] bg-[var(--card-bg)]">
-              <Globe className="w-10 h-10 text-[var(--muted)] mx-auto mb-3 opacity-50" />
-              <h3 className="text-lg font-bold text-foreground">No matching species found</h3>
-              <p className="text-xs text-[var(--muted)] mt-1 max-w-sm mx-auto">
-                Try loosening your filters or search for another common name or scientific binomial.
-              </p>
-              <button
-                onClick={handleResetFilters}
-                className="mt-4 px-5 py-2 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-500 transition-colors"
-              >
-                Clear all filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {paginatedSpecies.map((animal) => (
-                <Link
-                  key={animal.id}
-                  href={`/animals/${animal.slug}`}
-                  className={cn(
-                    "group rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col justify-between",
-                    "bg-[var(--card-bg)] border-[var(--card-border)]",
-                    "hover:border-forest-500/40 hover:shadow-xl hover:shadow-forest-500/5 hover:-translate-y-1"
-                  )}
-                >
-                  <div className="relative aspect-[16/11] overflow-hidden bg-forest-900/10">
-                    <Image
-                      src={animal.imageUrl}
-                      alt={animal.imageAlt}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                    <div className="absolute top-3 left-3 flex gap-2">
-                      {IUCN_LABELS[animal.conservationStatus] && (
-                        <span
-                          className={cn(
-                            "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase shadow-sm",
-                            IUCN_LABELS[animal.conservationStatus].color,
-                            IUCN_LABELS[animal.conservationStatus].textColor
-                          )}
-                        >
-                          {animal.conservationStatus}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-bold text-base text-foreground group-hover:text-forest-600 dark:group-hover:text-forest-400 transition-colors">
-                        {animal.commonName}
-                      </h3>
-                      <p className="text-xs italic font-serif text-[var(--muted)] mt-0.5">
-                        {animal.scientificName}
-                      </p>
-                      <p className="text-xs text-[var(--muted)] mt-2.5 line-clamp-2 leading-relaxed">
-                        {animal.shortDescription}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 pt-3.5 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] text-[var(--muted)]">
-                      <span>Family: <strong className="text-foreground">{animal.family}</strong></span>
-                      <span className="flex items-center gap-1 font-semibold text-forest-600 dark:text-forest-400">
-                        Profile →
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-2">
-              <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-4 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-forest-500/10 transition-colors"
-              >
-                Previous
-              </button>
-              <span className="text-xs font-medium text-[var(--muted)] px-3">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-4 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-forest-500/10 transition-colors"
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+      {!loading && (submitted || selectedClass) && data?.results.length === 0 && !data.error && <div className="rounded-[1.5rem] border border-dashed border-[var(--card-border)] bg-[var(--card-bg)] px-6 py-12 text-center"><PawPrint className="mx-auto h-9 w-9 text-forest-700/40 dark:text-forest-200/40" /><h3 className="mt-4 font-serif text-2xl text-foreground">No matching animal records</h3><p className="mt-2 text-sm text-[var(--muted)]">Try another common name, scientific name, or taxonomic group.</p></div>}
+      {!submitted && !selectedClass && <div className="rounded-[1.5rem] border border-dashed border-[var(--card-border)] bg-[var(--card-bg)] px-6 py-12 text-center"><Search className="mx-auto h-8 w-8 text-forest-700/40 dark:text-forest-200/40" /><h3 className="mt-4 font-serif text-2xl text-foreground">Start with any animal</h3><p className="mt-2 text-sm text-[var(--muted)]">Type a name above. The search accepts common names and scientific names.</p></div>}
+      {data && pages > 1 && <nav className="mt-8 flex justify-center gap-4" aria-label="Search pages"><button disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-full border border-[var(--card-border)] px-5 py-2 text-sm disabled:opacity-40">Previous</button><span className="py-2 text-sm text-[var(--muted)]">Page {page} of {pages}</span><button disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-full border border-[var(--card-border)] px-5 py-2 text-sm disabled:opacity-40">Next</button></nav>}
+      <p className="mt-10 text-xs leading-5 text-[var(--muted)]">Taxonomy: <a className="underline" href="https://www.gbif.org/" target="_blank" rel="noreferrer">GBIF</a> and <a className="underline" href="https://www.catalogueoflife.org/" target="_blank" rel="noreferrer">Catalogue of Life</a>. Common-name discovery also checks <a className="underline" href="https://www.inaturalist.org/" target="_blank" rel="noreferrer">iNaturalist</a>; each result is validated against GBIF.</p>
+    </section>
+  </div>;
 }
 
-export default function ExplorePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="py-20 text-center text-xs text-[var(--muted)]">
-          Loading global species catalogue...
-        </div>
-      }
-    >
-      <ExploreContent />
-    </Suspense>
-  );
-}
+export default function ExplorePage() { return <Suspense fallback={<div className="min-h-screen px-4 py-28 text-center text-[var(--muted)]">Loading species search…</div>}><ExploreContent /></Suspense>; }

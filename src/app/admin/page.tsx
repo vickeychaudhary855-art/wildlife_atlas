@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import {
-  Shield, Database, RefreshCw, Receipt,
+  Shield, Database, RefreshCw,
   PlusCircle, CheckCircle2, History,
   TrendingUp, Users, ArrowRight
 } from "lucide-react";
@@ -29,7 +29,7 @@ export default function AdminDashboardPage() {
             Taxonomic Governance & Administration
           </h1>
           <p className="text-xs text-[var(--muted)] mt-1">
-            Manage global species taxonomy, review automated data synchronizations, and inspect financial transactions.
+            Manage global species taxonomy and review automated data synchronizations.
           </p>
         </div>
 
@@ -88,15 +88,6 @@ export default function AdminDashboardPage() {
 
         <div className="p-5 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)]">
           <span className="text-xs text-[var(--muted)] flex items-center gap-1.5 mb-2">
-            <Receipt className="w-4 h-4 text-purple-500" />
-            <span>Lifetime Passes (INR/USD)</span>
-          </span>
-          <div className="text-2xl font-extrabold text-foreground">1,842</div>
-          <span className="text-[10px] text-emerald-600 font-medium">₹30 & $1 test conversions</span>
-        </div>
-
-        <div className="p-5 rounded-2xl border bg-[var(--card-bg)] border-[var(--card-border)]">
-          <span className="text-xs text-[var(--muted)] flex items-center gap-1.5 mb-2">
             <TrendingUp className="w-4 h-4 text-blue-500" />
             <span>System Health & RLS</span>
           </span>
@@ -151,26 +142,6 @@ export default function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/transactions"
-          className="group p-6 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] hover:border-forest-500/40 hover:shadow-lg transition-all flex flex-col justify-between"
-        >
-          <div>
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-4">
-              <Receipt className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-foreground group-hover:text-purple-600 transition-colors">
-              Verified Transactions
-            </h3>
-            <p className="text-xs text-[var(--muted)] mt-2 leading-relaxed">
-              Audit server-verified lifetime payments (₹30 INR / $1 USD), monitor payment webhooks, and review entitlement grants.
-            </p>
-          </div>
-          <span className="mt-6 pt-4 border-t border-[var(--card-border)] text-xs font-semibold text-purple-600 flex items-center gap-1">
-            View Ledger & Receipts →
-          </span>
-        </Link>
-
-        <Link
           href="/admin/audit-logs"
           className="group p-6 rounded-3xl border bg-[var(--card-bg)] border-[var(--card-border)] hover:border-forest-500/40 hover:shadow-lg transition-all flex flex-col justify-between"
         >
@@ -202,7 +173,7 @@ export default function AdminDashboardPage() {
               User Roles & Permissions
             </h3>
             <p className="text-xs text-[var(--muted)] mt-2 leading-relaxed">
-              Manage free, lifetime premium, and admin staff accounts with granular role-based access control.
+              Manage researcher and admin accounts with role-based access control.
             </p>
           </div>
           <span className="mt-6 pt-4 border-t border-[var(--card-border)] text-xs font-semibold text-slate-600 flex items-center gap-1">

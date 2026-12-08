@@ -1,169 +1,19 @@
 import Link from "next/link";
-import Image from "next/image";
-import { SAMPLE_ANIMALS } from "@/data/sampleAnimals";
-import { IUCN_LABELS } from "@/lib/constants";
-import { ShieldAlert, AlertTriangle, ArrowRight, HeartPulse } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { AlertTriangle, ArrowRight, ExternalLink, HeartPulse, MapPin, Users } from "lucide-react";
+import { RedListCategories } from "@/components/home/RedListCategories";
 
-export const metadata = {
-  title: "Global Conservation & Red List — Wildlife Atlas",
-  description: "Tracking threatened species, population declines, habitat fragmentation, and international recovery initiatives.",
-};
+export const metadata = { title: "Conservation Data — Wildlife Atlas", description: "Availability and source terms for conservation status information." };
 
 export default function ConservationPage() {
-  const threatened = SAMPLE_ANIMALS.filter((a) =>
-    ["CR", "EN", "VU"].includes(a.conservationStatus)
-  );
-
-  const categories = [
-    { code: "EX", name: "Extinct", desc: "No known individuals remaining globally.", count: 0, color: "bg-black text-white" },
-    { code: "EW", name: "Extinct in the Wild", desc: "Surviving only in captivity, cultivation or as a naturalized population.", count: 0, color: "bg-purple-900 text-white" },
-    { code: "CR", name: "Critically Endangered", desc: "Facing an extremely high risk of extinction in the wild.", count: 2, color: "bg-red-700 text-white" },
-    { code: "EN", name: "Endangered", desc: "Facing a very high risk of extinction in the wild.", count: 2, color: "bg-orange-600 text-white" },
-    { code: "VU", name: "Vulnerable", desc: "Facing a high risk of extinction in the wild.", count: 3, color: "bg-yellow-600 text-white" },
-    { code: "NT", name: "Near Threatened", desc: "Close to qualifying for a threatened category in the near future.", count: 1, color: "bg-lime-700 text-white" },
-    { code: "LC", name: "Least Concern", desc: "Widespread and abundant taxa evaluated with low extinction risk.", count: 3, color: "bg-green-700 text-white" },
-    { code: "DD", name: "Data Deficient", desc: "Inadequate information to make a direct or indirect assessment of risk.", count: 0, color: "bg-slate-500 text-white" },
-  ];
-
-  return (
-    <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold uppercase tracking-wider mb-4">
-          <HeartPulse className="w-4 h-4" />
-          <span>Extinction Risk Monitoring</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground tracking-tight">
-          Global Conservation Watch
-        </h1>
-        <p className="mt-4 text-base sm:text-lg text-[var(--muted)] leading-relaxed">
-          The IUCN Red List of Threatened Species provides the global standard for assessing species extinction probability.
-          Wildlife Atlas tracks longitudinal trends and protected area connectivity.
-        </p>
+  return <div className="min-h-screen pb-20">
+    <section className="bg-[#10251b] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8"><div className="mx-auto max-w-7xl"><p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200"><HeartPulse className="h-4 w-4 text-lime-300" /> Conservation & evidence</p><h1 className="mt-4 max-w-3xl font-serif text-4xl font-medium leading-tight sm:text-6xl">Understand what the data can—and can&apos;t—say.</h1><p className="mt-5 max-w-2xl text-sm leading-7 text-emerald-50/75 sm:text-base">Wildlife Atlas shows conservation assessments only when their source, license, attribution, and assessment date can be verified.</p></div></section>
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <article className="rounded-[1.5rem] border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-300"><HeartPulse className="h-6 w-6" /></div><p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Red List assessments</p><h2 className="mt-2 text-2xl font-semibold text-foreground">IUCN categories need authorized access</h2><p className="mt-3 text-sm leading-7 text-[var(--muted)]">Wildlife Atlas can retrieve current global assessments through the IUCN v4 API when an authorized token is configured. The API forbids commercial use without a separate license. Without a verified assessment, the species page leaves the category unassigned; it does not assume Not Evaluated.</p><a className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-forest-700 underline dark:text-forest-300" href="https://www.iucnredlist.org/" target="_blank" rel="noreferrer">Visit the official IUCN Red List <ExternalLink className="h-4 w-4" /></a></article>
+        <article className="rounded-[1.5rem] border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest-500/10 text-forest-700 dark:text-forest-300"><Users className="h-6 w-6" /></div><p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Population records</p><h2 className="mt-2 text-2xl font-semibold text-foreground">An observation isn&apos;t a headcount</h2><p className="mt-3 text-sm leading-7 text-[var(--muted)]">GBIF occurrence records document observations and collected specimens. Changes in record totals can reflect reporting and survey effort; they do not establish species abundance or population trends.</p><Link href="/explore" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-forest-700 underline dark:text-forest-300">Explore sourced species records <ArrowRight className="h-4 w-4" /></Link></article>
       </div>
-
-      {/* Red List Categories Taxonomy */}
-      <div className="mb-16">
-        <h2 className="text-xl font-bold text-foreground mb-6">
-          IUCN Threat Classification Framework
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat.code}
-              href={`/explore?status=${cat.code}`}
-              className={cn(
-                "p-5 rounded-2xl border transition-all duration-300 flex flex-col justify-between",
-                "bg-[var(--card-bg)] border-[var(--card-border)] hover:border-forest-500/40 hover:shadow-md hover:-translate-y-0.5"
-              )}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className={cn("px-2.5 py-0.5 rounded text-xs font-bold", cat.color)}>
-                    {cat.code}
-                  </span>
-                  <span className="text-xs font-semibold text-[var(--muted)]">
-                    {cat.count} indexed
-                  </span>
-                </div>
-                <h3 className="font-bold text-foreground text-sm">{cat.name}</h3>
-                <p className="text-xs text-[var(--muted)] mt-1.5 leading-relaxed">
-                  {cat.desc}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-[var(--card-border)] flex items-center justify-between text-xs text-forest-600 dark:text-forest-400 font-semibold">
-                <span>Filter Catalogue</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Priority Watchlist Species */}
-      <div>
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <ShieldAlert className="w-6 h-6 text-red-500" />
-              <span>Priority Red List Species</span>
-            </h2>
-            <p className="text-xs text-[var(--muted)] mt-1">
-              Species currently classified as Critically Endangered (CR), Endangered (EN), or Vulnerable (VU).
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {threatened.map((animal) => (
-            <Link
-              key={animal.id}
-              href={`/animals/${animal.slug}`}
-              className={cn(
-                "group rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col justify-between",
-                "bg-[var(--card-bg)] border-[var(--card-border)]",
-                "hover:border-red-500/40 hover:shadow-xl hover:shadow-red-500/5 hover:-translate-y-1"
-              )}
-            >
-              <div className="relative aspect-[16/10] overflow-hidden bg-forest-900/10">
-                <Image
-                  src={animal.imageUrl}
-                  alt={animal.imageAlt}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <div className="absolute top-3 left-3">
-                  <span
-                    className={cn(
-                      "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase shadow-sm",
-                      IUCN_LABELS[animal.conservationStatus]?.color,
-                      IUCN_LABELS[animal.conservationStatus]?.textColor
-                    )}
-                  >
-                    {animal.conservationStatus} — {IUCN_LABELS[animal.conservationStatus]?.label}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="font-bold text-base text-foreground group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
-                    {animal.commonName}
-                  </h3>
-                  <p className="text-xs italic font-serif text-[var(--muted)] mt-0.5">
-                    {animal.scientificName}
-                  </p>
-                  <p className="text-xs text-[var(--muted)] mt-2.5 line-clamp-2 leading-relaxed">
-                    {animal.shortDescription}
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3.5 border-t border-[var(--card-border)] flex items-center justify-between text-[11px]">
-                  <span className="text-[var(--muted)]">Trend: <strong className="text-foreground">{animal.populationTrend}</strong></span>
-                  <span className="font-semibold text-red-600 dark:text-red-400 flex items-center gap-1">
-                    Conservation Profile →
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Uncertainty Notice */}
-      <div className="mt-16 p-6 rounded-3xl bg-forest-500/5 border border-[var(--card-border)] flex items-start gap-4 text-xs text-[var(--muted)]">
-        <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <strong className="text-foreground block">Methodological Note on Population Trends:</strong>
-          <span>
-            A new occurrence record in a biodiversity database (e.g. GBIF) does not constitute proof of population increase.
-            True demographic trends require calibrated transects, acoustic censuses, or mark-recapture statistical modeling.
-          </span>
-        </div>
-      </div>
-    </div>
-  );
+      <div className="mt-5 grid gap-5 md:grid-cols-2"><aside className="flex gap-4 rounded-[1.5rem] border border-[var(--card-border)] bg-[#f1eee5] p-6 dark:bg-[#142219]"><MapPin className="mt-1 h-5 w-5 shrink-0 text-forest-700 dark:text-forest-300" /><div><h3 className="font-semibold text-foreground">Range records need context</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">A recorded location helps document where a taxon was reported. It does not guarantee current presence or map habitat loss.</p></div></aside><aside className="flex gap-4 rounded-[1.5rem] border border-amber-500/20 bg-amber-500/[0.06] p-6"><AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" /><div><h3 className="font-semibold text-foreground">Missing data stays missing</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Where there is no permitted assessment or time series, the species page says so instead of estimating a category.</p></div></aside></div>
+    </section>
+    <RedListCategories />
+  </div>;
 }

@@ -21,7 +21,7 @@ export function RecentlyUpdated() {
               Recently Updated Species
             </h2>
             <p className="mt-2 text-sm text-[var(--muted)] max-w-xl">
-              Live updates synchronized from peer-reviewed taxonomic literature, IUCN Red List assessments, and verified biodiversity surveys.
+              Source updates are shown when connected biodiversity providers publish new information.
             </p>
           </div>
           <Link

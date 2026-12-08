@@ -41,8 +41,8 @@ ON CONFLICT (name) DO NOTHING;
 
 -- 4. DATA SOURCES
 INSERT INTO data_sources (id, source_name, base_url, api_version, license_terms, commercial_rights_status) VALUES
-('e4010000-0000-0000-0000-000000000001', 'Catalogue of Life', 'https://api.checklistbank.org', 'v1', 'CC BY 4.0 Open Access', 'Commercial attribution required'),
+('e4010000-0000-0000-0000-000000000001', 'Catalogue of Life', 'https://api.checklistbank.org', 'v1', 'Catalogue of Life terms', 'Review current source terms and provide attribution'),
 ('e4010000-0000-0000-0000-000000000002', 'Global Biodiversity Information Facility (GBIF)', 'https://api.gbif.org/v1', 'v1', 'Mixed open licenses (CC0/CC-BY/CC-BY-NC)', 'CC-BY-NC filtered out for commercial safety'),
-('e4010000-0000-0000-0000-000000000003', 'IUCN Red List of Threatened Species', 'https://apiv3.iucnredlist.org/api/v3', 'v3', 'Proprietary Terms of Use', 'Permitted for non-commercial and educational citation')
+('e4010000-0000-0000-0000-000000000003', 'IUCN Red List of Threatened Species', 'https://iucnredlist.org', 'Not configured', 'Terms restrict API use to non-commercial purposes', 'No data integration configured')
 ON CONFLICT (source_name) DO NOTHING;
 
