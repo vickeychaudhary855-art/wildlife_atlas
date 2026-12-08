@@ -28,10 +28,10 @@ export function FeaturedSpecies() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
             <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">{lead.category.replaceAll("-", " ")}</div>
             <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-200">Start exploring</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D9B37B]">Start exploring</p>
               <h3 className="mt-2 font-serif text-4xl font-medium sm:text-5xl">{lead.commonName}</h3>
               <p className="mt-2 text-sm italic text-white/75">{lead.scientificName}</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:text-lime-200">Open species search <MoveUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:text-[#D9B37B]">Open species search <MoveUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
             </div>
           </Link>
 

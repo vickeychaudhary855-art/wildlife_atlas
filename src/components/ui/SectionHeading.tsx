@@ -37,11 +37,11 @@ export function SectionHeading({
     >
       <div className={cn(isCenter && "max-w-2xl")}>
         {eyebrow && (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-forest-500">
+          <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#D99B52]">
             {eyebrow}
           </p>
         )}
-        <h2 className="text-3xl font-bold text-foreground">{heading}</h2>
+        <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">{heading}</h2>
         {subtitle && (
           <p className="mt-2 max-w-2xl text-base text-[var(--muted)]">
             {subtitle}

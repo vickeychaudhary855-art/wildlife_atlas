@@ -104,11 +104,11 @@ function ExploreContent() {
   return <div className="min-h-screen pb-20">
     <section className="bg-[#10251b] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <p className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200"><Sparkles className="h-4 w-4 text-lime-300" /> Search the living world</p>
+        <p className="mb-4 inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#D9B37B]"><Sparkles className="h-4 w-4 text-[#D99B52]" /> Search the living world</p>
         <div><h1 className="max-w-3xl font-serif text-4xl font-medium leading-tight tracking-tight sm:text-6xl">A name is the beginning of a story.</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-emerald-50/70 sm:text-base">Search animals by common or scientific name. Open a result for accepted taxonomy, photographs, recorded range, and sourced notes.</p></div>
         <form onSubmit={submit} className="relative mt-8 max-w-4xl">
           <label htmlFor="species-search" className="sr-only">Search common or scientific species name</label>
-          <div className="flex rounded-2xl border border-white/15 bg-[#101b14]/90 p-2 shadow-xl ring-1 ring-white/10 backdrop-blur-xl focus-within:ring-4 focus-within:ring-lime-200/25">
+          <div className="flex rounded-2xl border border-white/[0.12] bg-[#121A16]/85 p-2 shadow-xl ring-1 ring-white/[0.04] backdrop-blur-md focus-within:ring-4 focus-within:ring-[#D99B52]/15">
             <Search className="ml-3 mt-3.5 h-5 w-5 shrink-0 text-emerald-200" />
             <input id="species-search" list="recent-animal-searches" value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-white outline-none placeholder:text-white/45 sm:px-4 sm:text-lg" placeholder="Try lion or Panthera leo" />
             <datalist id="recent-animal-searches">{searchHistory.map((item) => <option key={item} value={item} />)}</datalist>
@@ -116,8 +116,8 @@ function ExploreContent() {
           </div>
           {suggestions.length > 0 && <ul className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#10251b] shadow-xl" aria-label="Animal search suggestions">{suggestions.map((item) => <li key={item.key}><Link href={`/species/${item.key}`} onClick={() => setSuggestions([])} className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 text-left transition last:border-0 hover:bg-white/10"><span className="font-medium text-white">{item.commonName || item.canonicalName || item.scientificName}<span className="ml-3 text-sm italic text-emerald-100/70">{item.scientificName}</span></span><span className="shrink-0 text-[10px] uppercase tracking-wider text-emerald-100/60">{item.rank.toLowerCase()}</span></Link></li>)}</ul>}
         </form>
-        <label className="mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white/90"><input type="checkbox" checked={extinctOnly} onChange={(event) => toggleExtinct(event.target.checked)} className="h-4 w-4 accent-lime-300" />Search extinct taxa in GBIF</label>
-        <div className="mt-5 flex flex-wrap gap-2">{GROUPS.map((group) => <button key={group.value || "all"} onClick={() => selectGroup(group.value)} className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${selectedClass === group.value ? "bg-lime-200 text-forest-950" : "border border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10"}`}>{group.label}</button>)}</div>
+        <label className="mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2.5 text-sm text-[#D1D5CE]"><input type="checkbox" checked={extinctOnly} onChange={(event) => toggleExtinct(event.target.checked)} className="h-4 w-4 accent-[#D99B52]" />Search extinct taxa in GBIF</label>
+        <div className="mt-5 flex flex-wrap gap-2">{GROUPS.map((group) => <button key={group.value || "all"} onClick={() => selectGroup(group.value)} className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${selectedClass === group.value ? "border border-[#D99B52]/35 bg-[#D99B52]/15 text-[#E6B36F]" : "border border-white/10 bg-white/[0.035] text-[#AAB5AE] hover:bg-white/[0.08] hover:text-[#F4F2EC]"}`}>{group.label}</button>)}</div>
       </div>
     </section>
 

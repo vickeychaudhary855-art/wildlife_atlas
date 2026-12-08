@@ -12,6 +12,7 @@ export default {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        amber: { 400: "#D99B52", 500: "#C98A42", 600: "#A96D2D" },
         forest: {
           50: "#f0f7f3",
           100: "#dcf0e4",
@@ -64,9 +65,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "monospace"],
-        serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
+        sans: ["Inter", "Avenir Next", "Segoe UI", "sans-serif"],
+        mono: ["JetBrains Mono", "SFMono-Regular", "Consolas", "monospace"],
+        serif: ["Cormorant Garamond", "Iowan Old Style", "Baskerville", "Georgia", "serif"],
       },
     },
   },

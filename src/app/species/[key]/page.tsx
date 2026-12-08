@@ -74,7 +74,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ key: s
       <span aria-hidden="true">←</span> Back to animal search
     </Link>
 
-    <header className="relative mt-5 min-h-[440px] overflow-hidden rounded-[2rem] bg-[#10251b] sm:min-h-[500px] lg:min-h-[560px]">
+    <header className="relative mt-5 min-h-[440px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#111914] shadow-[0_28px_90px_rgba(0,0,0,.25)] sm:min-h-[500px] lg:min-h-[560px]">
       {heroPhoto && <ProfileHeroImage src={heroPhoto.url} alt={heroPhoto.description || heroPhoto.title} />}
       <div className="absolute inset-0 bg-gradient-to-r from-[#08170f]/95 via-[#10251b]/75 to-[#10251b]/15" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#08170f]/75 via-transparent to-black/10" />
@@ -182,7 +182,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ key: s
       {familySpecies.length > 0 && <details className="group rounded-[1.75rem] border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8"><summary className="cursor-pointer list-none font-semibold text-foreground marker:hidden">Browse {familyName ?? "family"} relatives <span className="ml-1 text-sm font-normal text-[var(--muted)]">({familySpecies.length} listed)</span></summary><p className="mt-2 text-sm text-[var(--muted)]">Other accepted species in this taxonomic family.</p><ul className="mt-4 grid max-h-80 gap-3 overflow-auto sm:grid-cols-2">{familySpecies.map((item) => <li key={item.key} className="rounded-xl bg-[var(--background)] p-3"><Link className="font-medium text-forest-700 underline dark:text-forest-300" href={`/species/${item.key}`}>{item.vernacularNames?.[0]?.vernacularName ?? item.canonicalName ?? item.scientificName}</Link><span className="mt-1 block text-xs italic text-[var(--muted)]">{item.canonicalName ?? item.scientificName}</span></li>)}</ul></details>}
     </div></section>}
 
-    <section id="sources" className="scroll-mt-36 mt-16 rounded-[1.75rem] bg-[#10251b] p-6 text-white sm:p-9">
+    <section id="sources" className="editorial-surface scroll-mt-36 mt-16 rounded-[1.75rem] bg-gradient-to-br from-[#17231B] to-[#101612] p-6 text-[#F4F2EC] sm:p-9">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between"><div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">Follow the evidence</p><h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Sources & update notes</h2><p className="mt-3 text-sm leading-6 text-emerald-50/70">This field guide combines linked source records. Coverage varies by species, and missing facts are left blank instead of guessed.</p></div><span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-2 text-xs text-emerald-50/80"><Sparkles className="h-3.5 w-3.5 text-emerald-300" /> GBIF taxon {taxon.key}</span></div>
       <ul className="mt-7 grid gap-3 sm:grid-cols-2">{sources.map((source) => <li key={source.url} className="rounded-xl border border-white/10 bg-white/[0.04] p-4"><a className="inline-flex items-center gap-1 text-sm font-semibold text-white underline decoration-emerald-300/60 underline-offset-4" href={source.url} target="_blank" rel="noreferrer">{source.name}<ArrowUpRight className="h-3.5 w-3.5" /></a><p className="mt-2 text-xs text-emerald-50/60">Retrieved {formatDate(source.accessedAt)} UTC</p></li>)}</ul>
     </section>

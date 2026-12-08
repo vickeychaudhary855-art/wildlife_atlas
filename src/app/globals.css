@@ -3,102 +3,94 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b130e;
-  --foreground: #edf3ee;
-  --card-bg: #121d15;
-  --card-border: #26372b;
-  --muted: #9aaa9e;
-  --accent-forest: #5ea984;
+  --background: #0a0f0d;
+  --foreground: #f4f2ec;
+  --card-bg: #121a16;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --muted: #9ca8a1;
+  --accent-forest: #2e8b57;
+  --accent-amber: #d99b52;
+  --surface-raised: #17211b;
+  --surface-inset: #0d1410;
   color-scheme: dark;
 }
 
+* { border-color: var(--card-border); }
+
+html { background: var(--background); }
+
 body {
   color: var(--foreground);
-  background: var(--background);
+  background:
+    radial-gradient(ellipse at 50% -30%, rgba(46, 139, 87, 0.12), transparent 55%),
+    var(--background);
+  font-family: Inter, "Avenir Next", Avenir, "Segoe UI", sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-h1,
-h2 {
-  font-family: Georgia, Cambria, "Times New Roman", serif;
+h1, h2, h3, h4, .font-serif {
+  font-family: "Cormorant Garamond", "Iowan Old Style", "Baskerville", Georgia, serif;
   letter-spacing: -0.025em;
 }
 
-button,
-a,
-input,
-select,
-textarea {
-  -webkit-tap-highlight-color: transparent;
+code, pre, .font-mono, [data-scientific-name], [data-coordinate] {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
 :focus-visible {
-  outline: 3px solid rgb(132 204 22 / 70%);
+  outline: 2px solid rgba(217, 155, 82, 0.92);
   outline-offset: 3px;
 }
 
-input,
-select,
-textarea {
-  color: var(--foreground);
+input, select, textarea { color: var(--foreground); }
+
+::selection { color: #0a0f0d; background: #d99b52; }
+
+.editorial-surface {
+  border: 1px solid var(--card-border);
+  background: rgba(18, 26, 22, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
-::selection {
-  color: #10251b;
-  background: #d9f99d;
+.editorial-card {
+  border: 1px solid var(--card-border);
+  background: linear-gradient(145deg, rgba(23, 33, 27, 0.94), rgba(15, 22, 18, 0.98));
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+  transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+.editorial-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(217, 155, 82, 0.34);
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.28), 0 0 28px rgba(46, 139, 87, 0.08);
 }
 
-/* Custom scrollbars for clean scientific presentation */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.editorial-in { animation: editorial-rise 700ms cubic-bezier(.2,.7,.2,1) both; }
+
+@keyframes editorial-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 107, 0.25);
-  border-radius: 4px;
-}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 107, 0.45);
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(156, 168, 161, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(217, 155, 82, 0.4); }
 
-/* Scientific Print Stylesheet for Dossier PDF & Hardcopy Exports */
 @media print {
-  .no-print,
-  header,
-  footer,
-  nav {
-    display: none !important;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    font-size: 11pt !important;
-  }
-
-  section,
-  .print-avoid-break {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-    border-color: #d1d5db !important;
-    box-shadow: none !important;
-  }
-
-  a {
-    text-decoration: underline !important;
-  }
+  .no-print, header, footer, nav { display: none !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 11pt !important; }
+  section, .print-avoid-break { break-inside: avoid !important; page-break-inside: avoid !important; border-color: #d1d5db !important; box-shadow: none !important; }
+  a { text-decoration: underline !important; }
 }

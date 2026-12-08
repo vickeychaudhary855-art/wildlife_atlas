@@ -5,17 +5,17 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = {
   primary:
-    "bg-forest-800 text-white hover:bg-forest-700 active:bg-forest-900 dark:bg-forest-600 dark:hover:bg-forest-500 dark:active:bg-forest-700 shadow-sm",
+    "bg-[#2E8B57] text-white hover:bg-[#379B65] active:bg-[#256D45] shadow-[0_8px_22px_rgba(46,139,87,.18)]",
   secondary:
-    "border border-sage-300 text-sage-700 bg-transparent hover:bg-sage-50 active:bg-sage-100 dark:border-sage-600 dark:text-sage-300 dark:hover:bg-sage-900 dark:active:bg-sage-800",
+    "border border-white/10 text-[#C7D0C9] bg-white/[0.025] hover:border-[#D99B52]/30 hover:bg-white/[0.06] active:bg-white/[0.09]",
   ghost:
-    "text-sage-700 bg-transparent hover:bg-sage-100 active:bg-sage-200 dark:text-sage-300 dark:hover:bg-sage-800 dark:active:bg-sage-700",
+    "text-[#AAB5AE] bg-transparent hover:bg-white/[0.06] hover:text-[#F4F2EC] active:bg-white/[0.09]",
 } as const;
 
 const buttonSizes = {
-  sm: "h-8 px-3 text-sm rounded-md gap-1.5",
-  md: "h-10 px-4 text-sm rounded-lg gap-2",
-  lg: "h-12 px-6 text-base rounded-lg gap-2.5",
+  sm: "h-8 px-3 text-sm rounded-full gap-1.5",
+  md: "h-10 px-4 text-sm rounded-full gap-2",
+  lg: "h-12 px-6 text-base rounded-full gap-2.5",
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;
